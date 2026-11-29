@@ -1,6 +1,6 @@
 id = "ukus_armor_hud"
 name = "uku's Armor HUD"
-version = "0.14.0-alpha.1"
+version = "0.14.0-alpha.2"
 description = "Native armor and durability HUD for Minecraft 26.3"
 authors = ["BerdinskiyBear (original)", "uku (original fork)", "Jannik Ophey (Horizon port)"]
 api = "0.2"

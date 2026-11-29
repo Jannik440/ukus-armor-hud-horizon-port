@@ -10,7 +10,7 @@ import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ("config.rs", "hud.rs", "settings.rs", "sound.rs")
+SOURCES = ("config.rs", "hud.rs", "sound.rs")
 ASSETS = (
     "icon.png",
     "lang/en_us.json",
@@ -46,6 +46,7 @@ def main():
         'horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }\n'
     )
     entry = (ROOT / "src/horizon.rs").read_text()
+    settings = (ROOT / "src/settings.rs").read_text()
     if args.sdk_commit:
         entry = replace_once(entry, "const CAN_SHIFT: bool = false;", "const CAN_SHIFT: bool = true;")
         entry = replace_once(entry, "    // SDK_LAYER_SHIFT", (ROOT / "sdk/client-hud-hook.rs.inc").read_text().rstrip())
@@ -53,6 +54,34 @@ def main():
             entry,
             "                // SDK_OBSERVED_PLAYER\n                return None;",
             (ROOT / "sdk/observed-player.rs.inc").read_text().rstrip(),
+        )
+        entry = replace_once(
+            entry,
+            "                    // SDK_ITEM_POP\n                    draw.gui_draw_item_with(stack, at, None);",
+            "                    let pop = _host.camera_equipment_pop(COLLECT[index]);\n"
+            "                    draw.gui_draw_item_pop(stack, at, pop);",
+        )
+        entry = replace_once(
+            entry,
+            "        // SDK_RESET_NOTIFICATION\n"
+            "        self.state.lock().unwrap().notice = Some((\n"
+            "            Instant::now() + Duration::from_secs(3),\n"
+            '            "Sucessfully reset config!",\n'
+            "        ));",
+            "        let _ = _host.update_narrator_toast(\n"
+            '            mod_api::Text::literal("Sucessfully reset config!"), None,\n'
+            "        );",
+        )
+        settings = replace_once(
+            settings,
+            "                    // SDK_WIDGET_TOOLTIP\n"
+            "                    if contains(tooltip.rect, mouse) {\n"
+            "                        let _ = draw.gui_tooltip(&tooltip.lines, mouse);\n"
+            "                    }",
+            "                    let _ = draw.gui_widget_tooltip(\n"
+            "                        &tooltip.lines, tooltip.rect, mouse,\n"
+            "                        self.focus == Some(tooltip.widget),\n"
+            "                    );",
         )
         start = entry.index("        // SDK_VERTICAL_START")
         end = entry.index(" else {", entry.index("        // SDK_VERTICAL_END", start))
@@ -65,6 +94,7 @@ def main():
         "LICENSE": (ROOT / "LICENSE").read_bytes(),
         "src/lib.rs": entry.encode(),
         **{f"src/{name}": (ROOT / "src" / name).read_bytes() for name in SOURCES},
+        "src/settings.rs": settings.encode(),
     }
     if (ROOT / "README.md").is_file():
         members["README.md"] = (ROOT / "README.md").read_bytes()

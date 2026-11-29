@@ -61,6 +61,7 @@ struct State {
     settings: settings::Settings,
     open_requested: bool,
     close_requested: bool,
+    reset_requested: bool,
     notice: Option<(Instant, &'static str)>,
     random: u32,
 }
@@ -129,8 +130,12 @@ impl Hooks for ArmorHud {
             state.open_requested = true;
         }
         if std::mem::take(&mut state.close_requested) {
+            let reset = std::mem::take(&mut state.reset_requested);
             drop(state);
             host.mod_screen_close(ID);
+            if reset {
+                self.reset_notification(host);
+            }
             return;
         }
         if state.open_requested && host.playing() {
@@ -163,7 +168,7 @@ impl Hooks for ArmorHud {
             && !snapshot.spectator
         {
             let viewport = size(event.draw);
-            state.draw_armor(event.draw, &snapshot, viewport);
+            state.draw_armor(host, event.draw, &snapshot, viewport);
         }
     }
 
@@ -295,6 +300,14 @@ impl Hooks for ArmorHud {
 }
 
 impl ArmorHud {
+    fn reset_notification(&self, _host: &mut dyn ClientHost) {
+        // SDK_RESET_NOTIFICATION
+        self.state.lock().unwrap().notice = Some((
+            Instant::now() + Duration::from_secs(3),
+            "Sucessfully reset config!",
+        ));
+    }
+
     fn load_config(&self, file: &ConfigFile) {
         if file.mod_id == ID && file.file == CONFIG {
             match Config::from_toml(&file.text) {
@@ -327,10 +340,7 @@ impl State {
             settings::Action::Reset => {
                 self.config = Config::default();
                 self.save(host);
-                self.notice = Some((
-                    Instant::now() + Duration::from_secs(3),
-                    "Sucessfully reset config!",
-                ));
+                self.reset_requested = true;
                 self.close_requested = true;
             }
             settings::Action::None => {}
@@ -413,12 +423,19 @@ impl State {
         hud::bob_offset(self.config.warning_bob_intensity, self.random)
     }
 
-    fn draw_armor(&mut self, draw: &mut dyn DrawContext, snapshot: &Snapshot, size: [i32; 2]) {
+    fn draw_armor(
+        &mut self,
+        _host: &dyn ClientHost,
+        draw: &mut dyn DrawContext,
+        snapshot: &Snapshot,
+        size: [i32; 2],
+    ) {
         if let Some(layout) = Layout::new(&self.config, &snapshot.player, size, 0) {
             draw_background(draw, &layout, self.config.style);
             for (index, [x, y]) in layout.slots() {
                 let at = [x.saturating_add(3) as f32, y.saturating_add(3) as f32];
                 if let Some(stack) = &snapshot.stacks[index] {
+                    // SDK_ITEM_POP
                     draw.gui_draw_item_with(stack, at, None);
                 } else if self.config.icons_shown
                     && matches!(

@@ -2,6 +2,7 @@ use mod_api::{
     ClientHost, DrawContext, SoundPlay, Text,
     client::widgets::{Outcome, TextField, WidgetId, Widgets},
 };
+use std::time::Instant;
 
 use crate::config::{Config, DurabilityDisplay, OffhandSlotBehavior, WidgetShown};
 
@@ -208,6 +209,13 @@ pub struct Settings {
     editing: Option<Field>,
     inputs: [Option<Input>; 4],
     dragging: bool,
+    tooltip_since: Option<((usize, usize), Instant)>,
+}
+
+struct Tooltip {
+    widget: usize,
+    rect: [f32; 4],
+    lines: Vec<Text>,
 }
 
 struct Input {
@@ -359,8 +367,12 @@ impl Settings {
                         true,
                     );
                 }
-                if contains(rect, mouse) {
-                    tooltip = Some(vec![Text::literal(label)]);
+                if hovered {
+                    tooltip = Some(Tooltip {
+                        widget: index,
+                        rect,
+                        lines: vec![Text::literal(label)],
+                    });
                 }
             } else {
                 button(
@@ -371,9 +383,11 @@ impl Settings {
                     hovered,
                 );
                 if !field.active() && contains(rect, mouse) {
-                    tooltip = Some(vec![Text::literal(
-                        "Requires the Horizon HUD layer extension.",
-                    )]);
+                    tooltip = Some(Tooltip {
+                        widget: index,
+                        rect,
+                        lines: vec![Text::literal("Requires the Horizon HUD layer extension.")],
+                    });
                 }
             }
         }
@@ -393,17 +407,39 @@ impl Settings {
             self.valid(),
             contains(done, mouse) || self.focus == Some(self.fields().len() + 1),
         );
-        if contains(done, mouse) && !self.valid() {
-            tooltip = Some(vec![
-                Text::literal(format!(
-                    "Some of the values entered in the config are invalid: {}.",
-                    self.invalid_fields().join(", ")
-                )),
-                Text::literal("You can still exit by pressing ESC, but the config won't be saved."),
-            ]);
+        let done_index = self.fields().len() + 1;
+        if (contains(done, mouse) || self.focus == Some(done_index)) && !self.valid() {
+            tooltip = Some(Tooltip {
+                widget: done_index,
+                rect: done,
+                lines: vec![
+                    Text::literal(format!(
+                        "Some of the values entered in the config are invalid: {}.",
+                        self.invalid_fields().join(", ")
+                    )),
+                    Text::literal(
+                        "You can still exit by pressing ESC, but the config won't be saved.",
+                    ),
+                ],
+            });
         }
-        if let Some(lines) = tooltip {
-            let _ = draw.gui_tooltip(&lines, mouse);
+        if let Some(tooltip) = tooltip {
+            let target = (self.tab, tooltip.widget);
+            if let Some((_, since)) = self
+                .tooltip_since
+                .filter(|(previous, _)| *previous == target)
+            {
+                if since.elapsed().as_millis() != 0 {
+                    // SDK_WIDGET_TOOLTIP
+                    if contains(tooltip.rect, mouse) {
+                        let _ = draw.gui_tooltip(&tooltip.lines, mouse);
+                    }
+                }
+            } else {
+                self.tooltip_since = Some((target, Instant::now()));
+            }
+        } else {
+            self.tooltip_since = None;
         }
     }
 

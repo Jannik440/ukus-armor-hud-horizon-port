@@ -1,7 +1,7 @@
 From c4e0550ed12ed603a0cfc3c9fe7ebe4934f85c78 Mon Sep 17 00:00:00 2001
 From: Jannik <120487272+Jannik440@users.noreply.github.com>
 Date: Sun, 29 Nov 2026 14:09:12 +0100
-Subject: [PATCH 1/3] feature(modding): support scoped HUD layer translation
+Subject: [PATCH 1/5] feature(modding): support scoped HUD layer translation
  and rotated sprites
 
 ---
@@ -128,7 +128,7 @@ index 6719692..2e70552 100644
 From d087f7e17a508af62ca3ccbe475080e0cdb147fa Mon Sep 17 00:00:00 2001
 From: Jannik <120487272+Jannik440@users.noreply.github.com>
 Date: Sun, 29 Nov 2026 14:35:08 +0100
-Subject: [PATCH 2/3] bug(modding): expose the local client attack cooldown
+Subject: [PATCH 2/5] bug(modding): expose the local client attack cooldown
 
 ---
  .../src/game/modding/native_player_attack.rs        | 13 ++++++++++---
@@ -177,7 +177,7 @@ index c72c9aa..a5c618b 100644
 From 6f2031d3485072ce3221aacd40e2df88c4bb676f Mon Sep 17 00:00:00 2001
 From: Jannik <120487272+Jannik440@users.noreply.github.com>
 Date: Sun, 29 Nov 2026 19:00:29 +0100
-Subject: [PATCH 3/3] Expose the observed player's synced equipment to client
+Subject: [PATCH 3/5] Expose the observed player's synced equipment to client
  mods
 
 ---
@@ -237,3 +237,1686 @@ index f8497d0..5270ea1 100644
      /// Each column's height by `heightmap` in the world this window shows
      /// (`LevelReader.getHeight(type, x, z)` on a client level): one above the highest block that
      /// counts on that map, from the blocks the server has sent, none for a column whose chunk this
+
+From 301de882e01fad0c8f395f1ae7f3827a6672acaf Mon Sep 17 00:00:00 2001
+From: Jannik <120487272+Jannik440@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 19:40:18 +0100
+Subject: [PATCH 4/5] Carry pickup animation with item stacks and expose
+ animated HUD drawing
+
+---
+ .../horizon-client-render/src/hud_layout.rs   | 23 +++++++++++--------
+ .../probe/enchant_durability_fixture.rs       |  1 +
+ .../examples/save_batch_bench.rs              |  1 +
+ crates/horizon-client/src/crafting.rs         |  5 ++++
+ .../src/crafting/custom_data_tests.rs         |  1 +
+ .../src/crafting/ingredient/components.rs     |  1 +
+ .../horizon-client/src/crafting/mod_kinds.rs  |  1 +
+ crates/horizon-client/src/creative.rs         |  1 +
+ crates/horizon-client/src/entities.rs         |  5 ++++
+ crates/horizon-client/src/entities/fluids.rs  |  1 +
+ crates/horizon-client/src/entity_nbt.rs       |  2 ++
+ crates/horizon-client/src/game.rs             | 21 ++++++++++-------
+ .../src/game/administration/commands/items.rs |  2 ++
+ .../src/game/administration/commands/mod.rs   |  3 +++
+ .../administration/commands/terrain_cmds.rs   |  2 ++
+ .../src/game/blocks/falling_blocks.rs         |  1 +
+ .../src/game/blocks/machines/mod.rs           |  3 +++
+ .../horizon-client/src/game/blocks/spill.rs   |  1 +
+ .../src/game/entities/boats/mod.rs            |  1 +
+ .../src/game/entities/entity.rs               |  2 ++
+ .../src/game/entities/explosion.rs            |  3 +++
+ .../src/game/entities/paintings.rs            |  1 +
+ crates/horizon-client/src/game/host/draw.rs   | 12 ++++++++++
+ .../src/game/interface/creative_screen.rs     |  1 +
+ .../src/game/interface/item_draw.rs           | 20 ++++++++++++++++
+ .../horizon-client/src/game/items/fishing.rs  |  3 +++
+ crates/horizon-client/src/game/items/hand.rs  |  1 +
+ .../src/game/items/held_items.rs              | 15 ++++++++++++
+ .../src/game/mobs/creatures/mod.rs            |  3 +++
+ .../src/game/modding/api_values.rs            |  1 +
+ .../src/game/modding/native_components.rs     |  2 ++
+ .../src/game/modding/native_display_refs.rs   |  1 +
+ .../modding/native_entity_invulnerable.rs     |  1 +
+ .../src/game/modding/native_entity_physics.rs |  1 +
+ .../src/game/modding/native_entity_refs.rs    |  2 ++
+ .../src/game/modding/native_entity_state.rs   |  4 ++++
+ .../src/game/modding/native_inventories.rs    |  2 ++
+ .../game/modding/native_item_entity_refs.rs   |  1 +
+ .../src/game/modding/native_living_refs.rs    | 14 +++++++++++
+ .../src/game/modding/native_panel.rs          |  1 +
+ .../src/game/modding/native_quick_move.rs     |  1 +
+ .../src/game/modding/native_recipes.rs        |  1 +
+ .../src/game/modding/native_server.rs         |  1 +
+ .../src/game/modding/native_surface.rs        |  1 +
+ .../piston_push_reaction_tests.rs             |  1 +
+ .../src/game/native_hooks/shared.rs           |  1 +
+ .../game/network/remote/level_sound_tests.rs  |  1 +
+ .../src/game/network/remote/mod.rs            | 17 +++++++-------
+ .../src/game/runtime/blockctl.rs              |  1 +
+ .../src/game/runtime/control.rs               |  1 +
+ crates/horizon-client/src/game/world/end.rs   |  1 +
+ .../world/end/end_gateway_ticking_tests.rs    |  1 +
+ crates/horizon-client/src/inv_sort.rs         |  1 +
+ crates/horizon-client/src/item_sync.rs        |  1 +
+ crates/horizon-client/src/item_tooltip.rs     |  2 ++
+ crates/horizon-client/src/lan/arrivals.rs     |  3 +++
+ crates/horizon-client/src/lan/playerdata.rs   |  2 ++
+ crates/horizon-client/src/menu.rs             |  5 ++++
+ .../src/menu/tests/remainder_tests.rs         |  1 +
+ crates/horizon-client/src/mobs/dolphin.rs     |  1 +
+ crates/horizon-client/src/mobs/render.rs      |  1 +
+ .../src/mobs/villager_trades_tests.rs         |  1 +
+ crates/horizon-client/src/pick_item.rs        |  1 +
+ crates/horizon-client/src/save.rs             |  1 +
+ crates/horizon-client/src/structure_blocks.rs |  1 +
+ crates/horizon-items/src/item_data.rs         |  2 ++
+ crates/horizon-items/src/item_nbt.rs          | 13 +++++++++++
+ crates/horizon-items/src/items.rs             | 17 +++++++++++++-
+ crates/horizon-items/src/loot_query.rs        |  1 +
+ crates/horizon-items/src/loot_query_tests.rs  |  4 ++++
+ .../horizon-mod-vocab/src/host/client_view.rs |  5 ++++
+ crates/horizon-mod-vocab/src/host/draw.rs     |  5 ++++
+ 72 files changed, 236 insertions(+), 27 deletions(-)
+
+diff --git a/crates/horizon-client-render/src/hud_layout.rs b/crates/horizon-client-render/src/hud_layout.rs
+index 11b8097..8e862b1 100644
+--- a/crates/horizon-client-render/src/hud_layout.rs
++++ b/crates/horizon-client-render/src/hud_layout.rs
+@@ -258,6 +258,19 @@ pub struct HotbarInputs {
+     pub attack: Option<f32>,
+ }
+ 
++/// The model's `Hud.extractSlot` pose, in GUI pixels.
++pub fn item_pop_pose(at: [f32; 2], pop: f32) -> ([f32; 2], [f32; 2]) {
++    if pop > 0.0 {
++        let squeeze = 1.0 + pop / 5.0;
++        (
++            [1.0 / squeeze, (squeeze + 1.0) / 2.0],
++            [at[0] + 8.0, at[1] + 12.0],
++        )
++    } else {
++        ([1.0, 1.0], [0.0, 0.0])
++    }
++}
++
+ /// `Hud.extractItemHotbar`.
+ pub fn hotbar(w: i32, h: i32, i: &HotbarInputs) -> Vec<GuiDraw> {
+     let mut out = Vec::new();
+@@ -292,15 +305,7 @@ pub fn hotbar(w: i32, h: i32, i: &HotbarInputs) -> Vec<GuiDraw> {
+         }
+     }
+     let slot = |slot: u32, x: i32, y: i32, seed: i32, pop: f32, out: &mut Vec<GuiDraw>| {
+-        let (scale, pivot) = if pop > 0.0 {
+-            let squeeze = 1.0 + pop / 5.0;
+-            (
+-                [1.0 / squeeze, (squeeze + 1.0) / 2.0],
+-                [(x + 8) as f32, (y + 12) as f32],
+-            )
+-        } else {
+-            ([1.0, 1.0], [0.0, 0.0])
+-        };
++        let (scale, pivot) = item_pop_pose([x as f32, y as f32], pop);
+         out.push(GuiDraw::Item {
+             slot,
+             x,
+diff --git a/crates/horizon-client/examples/probe/enchant_durability_fixture.rs b/crates/horizon-client/examples/probe/enchant_durability_fixture.rs
+index 3071002..d19ca56 100644
+--- a/crates/horizon-client/examples/probe/enchant_durability_fixture.rs
++++ b/crates/horizon-client/examples/probe/enchant_durability_fixture.rs
+@@ -42,6 +42,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
+             level,
+         )];
+         let stack = ItemStack {
++            pop_time: 0,
+             item: item.into(),
+             count: 1,
+             damage: case["damage"].as_u64().unwrap() as u32,
+diff --git a/crates/horizon-client/examples/save_batch_bench.rs b/crates/horizon-client/examples/save_batch_bench.rs
+index 95bd420..2fb9847 100644
+--- a/crates/horizon-client/examples/save_batch_bench.rs
++++ b/crates/horizon-client/examples/save_batch_bench.rs
+@@ -58,6 +58,7 @@ fn fixture(per_chunk: usize) -> (Vec<Arc<Chunk>>, Entities, Names) {
+     let mut entities = Entities::new();
+     let mut names = Names::new();
+     let stack = ItemStack {
++        pop_time: 0,
+         item: "minecraft:stone".into(),
+         count: 64,
+         damage: 0,
+diff --git a/crates/horizon-client/src/crafting.rs b/crates/horizon-client/src/crafting.rs
+index 03328c8..a591c00 100644
+--- a/crates/horizon-client/src/crafting.rs
++++ b/crates/horizon-client/src/crafting.rs
+@@ -114,6 +114,7 @@ impl Template {
+     /// `ItemStackTemplate.create`.
+     pub fn create(&self) -> ItemStack {
+         ItemStack {
++            pop_time: 0,
+             item: self
+                 .item
+                 .clone()
+@@ -156,6 +157,7 @@ impl Template {
+         }));
+         let (damage, extra) = crate::item_data::decode_components(Some(&components));
+         let mut out = ItemStack {
++            pop_time: 0,
+             item: self.item.clone().unwrap_or_else(|| input.item.clone()),
+             count: self.count + extra_count,
+             damage,
+@@ -2157,6 +2159,7 @@ mod tests {
+         }));
+         let (damage, extra) = crate::item_data::decode_components(Some(&input_tag));
+         let input = ItemStack {
++            pop_time: 0,
+             item: "minecraft:wooden_sword".into(),
+             count: 1,
+             damage,
+@@ -2627,6 +2630,7 @@ mod tests {
+             Ingredient::parse(&serde_json::from_str::<Value>(s).unwrap(), &items).unwrap()
+         };
+         let stack = |n: &str| ItemStack {
++            pop_time: 0,
+             item: n.into(),
+             count: 1,
+             damage: 0,
+@@ -3298,6 +3302,7 @@ mod crafting_remainder_tests {
+                 min: 1,
+                 max: 2,
+                 result: Template {
++                    pop_time: 0,
+                     item: Some("minecraft:written_book".into()),
+                     count: 1,
+                     damage: 0,
+diff --git a/crates/horizon-client/src/crafting/custom_data_tests.rs b/crates/horizon-client/src/crafting/custom_data_tests.rs
+index 020dbbb..e5e4ea5 100644
+--- a/crates/horizon-client/src/crafting/custom_data_tests.rs
++++ b/crates/horizon-client/src/crafting/custom_data_tests.rs
+@@ -121,6 +121,7 @@ fn ingredient_depth_128_matches_clones_and_drops_on_two_mib_stack() {
+                 ingredient = parent;
+             }
+             let stack = horizon_items::items::ItemStack {
++                pop_time: 0,
+                 item: "sample:item".into(),
+                 count: 1,
+                 damage: 0,
+diff --git a/crates/horizon-client/src/crafting/ingredient/components.rs b/crates/horizon-client/src/crafting/ingredient/components.rs
+index 31d07e4..8470fe5 100644
+--- a/crates/horizon-client/src/crafting/ingredient/components.rs
++++ b/crates/horizon-client/src/crafting/ingredient/components.rs
+@@ -17,6 +17,7 @@ pub struct ComponentPredicate {
+ fn decode(patch: Compound) -> ItemStack {
+     let (damage, extra) = crate::item_data::decode_components(Some(&Tag::Compound(patch)));
+     ItemStack {
++        pop_time: 0,
+         item: "minecraft:air".into(),
+         count: 1,
+         damage,
+diff --git a/crates/horizon-client/src/crafting/mod_kinds.rs b/crates/horizon-client/src/crafting/mod_kinds.rs
+index dfad808..cf9e863 100644
+--- a/crates/horizon-client/src/crafting/mod_kinds.rs
++++ b/crates/horizon-client/src/crafting/mod_kinds.rs
+@@ -130,6 +130,7 @@ fn from_api(stack: mod_api::ItemStack) -> Option<ItemStack> {
+     let patch = patch.map(Tag::Compound);
+     let (_, extra) = crate::item_data::decode_components(patch.as_ref());
+     Some(ItemStack {
++        pop_time: 0,
+         item: item.into(),
+         count: stack.count(),
+         damage: stack.damage(),
+diff --git a/crates/horizon-client/src/creative.rs b/crates/horizon-client/src/creative.rs
+index f43c734..f41e599 100644
+--- a/crates/horizon-client/src/creative.rs
++++ b/crates/horizon-client/src/creative.rs
+@@ -1197,6 +1197,7 @@ mod tests {
+ 
+     fn stack(item: &str, count: u32) -> ItemStack {
+         ItemStack {
++            pop_time: 0,
+             item: format!("minecraft:{item}").into(),
+             count,
+             damage: 0,
+diff --git a/crates/horizon-client/src/entities.rs b/crates/horizon-client/src/entities.rs
+index 61aaf59..682813a 100644
+--- a/crates/horizon-client/src/entities.rs
++++ b/crates/horizon-client/src/entities.rs
+@@ -2591,6 +2591,7 @@ mod fire_environment_tests {
+             thrower: None,
+             target: None,
+             stack: ItemStack {
++                pop_time: 0,
+                 item: std::sync::Arc::from(id),
+                 count: 1,
+                 damage: 0,
+@@ -2999,6 +3000,7 @@ mod merge_tests {
+             thrower: None,
+             target: None,
+             stack: ItemStack {
++                pop_time: 0,
+                 item: std::sync::Arc::from(id),
+                 count,
+                 damage: 0,
+@@ -3530,6 +3532,7 @@ mod honey_slide_tests {
+             thrower: None,
+             target: None,
+             stack: ItemStack {
++                pop_time: 0,
+                 item: std::sync::Arc::from("minecraft:stone"),
+                 count: 1,
+                 damage: 0,
+@@ -3684,6 +3687,7 @@ mod slime_bounce_tests {
+             thrower: None,
+             target: None,
+             stack: ItemStack {
++                pop_time: 0,
+                 item: std::sync::Arc::from("minecraft:stone"),
+                 count: 1,
+                 damage: 0,
+@@ -4826,6 +4830,7 @@ mod dropped_item_light_tests {
+             thrower: None,
+             target: None,
+             stack: ItemStack {
++                pop_time: 0,
+                 item: std::sync::Arc::from("minecraft:stone"),
+                 count: 1,
+                 damage: 0,
+diff --git a/crates/horizon-client/src/entities/fluids.rs b/crates/horizon-client/src/entities/fluids.rs
+index 8e4e5f5..c512243 100644
+--- a/crates/horizon-client/src/entities/fluids.rs
++++ b/crates/horizon-client/src/entities/fluids.rs
+@@ -434,6 +434,7 @@ mod tests {
+             health: 5,
+             fire_ticks: 0,
+             stack: crate::items::ItemStack {
++                pop_time: 0,
+                 item: "minecraft:sugar_cane".into(),
+                 count: 1,
+                 damage: 0,
+diff --git a/crates/horizon-client/src/entity_nbt.rs b/crates/horizon-client/src/entity_nbt.rs
+index 4fda255..7d3fad0 100644
+--- a/crates/horizon-client/src/entity_nbt.rs
++++ b/crates/horizon-client/src/entity_nbt.rs
+@@ -5318,6 +5318,7 @@ mod tests {
+     #[test]
+     fn ominous_item_spawner_round_trip() {
+         let item = ItemStack {
++            pop_time: 0,
+             item: Arc::from("minecraft:ominous_trial_key"),
+             count: 1,
+             damage: 0,
+@@ -5852,6 +5853,7 @@ mod tests {
+             ..ItemEntity::new(
+                 7,
+                 ItemStack {
++                    pop_time: 0,
+                     item: Arc::from("minecraft:diamond_pickaxe"),
+                     count: 1,
+                     damage: 5,
+diff --git a/crates/horizon-client/src/game.rs b/crates/horizon-client/src/game.rs
+index 072ce77..a864ba9 100644
+--- a/crates/horizon-client/src/game.rs
++++ b/crates/horizon-client/src/game.rs
+@@ -1369,9 +1369,6 @@ struct Game<'a> {
+     /// the fields above. Nothing in the game reads these yet; they are kept
+     /// for mods and saves.
+     equipment: horizon_items::equipment::Equipment,
+-    /// `ItemStack.popTime` of the nine hotbar stacks, then the off hand: set to 5
+-    /// when a slot gains items, counted down each tick.
+-    hotbar_pop: [u8; 10],
+     /// The hand an item use acts with (`InteractionHand`): the off hand only
+     /// for its turn in `use_item` and while its item is being used.
+     hand: Hand,
+@@ -2188,6 +2185,7 @@ fn inventory_add(
+         {
+             let moved = (max - slot.count).min(stack.count);
+             slot.count += moved;
++            slot.pop_time = 5;
+             stack.count -= moved;
+             if stack.count == 0 {
+                 return false;
+@@ -2199,6 +2197,7 @@ fn inventory_add(
+             let moved = stack.count.min(max);
+             *slot = Some(ItemStack {
+                 count: moved,
++                pop_time: 5,
+                 ..stack.clone()
+             });
+             stack.count -= moved;
+@@ -3655,6 +3654,7 @@ impl Game<'_> {
+                     PlayerEffect::Sleep => self.try_sleep([pos.x, pos.y, pos.z]),
+                     PlayerEffect::GiveItem(item) => {
+                         if let Some(rest) = self.add_stack_to_inventory(ItemStack {
++                            pop_time: 0,
+                             item,
+                             count: 1,
+                             damage: 0,
+@@ -5010,22 +5010,26 @@ impl Game<'_> {
+                         slots: std::array::from_fn(|i| {
+                             g.inventory[i]
+                                 .as_ref()
+-                                .map(|_| (f32::from(g.hotbar_pop[i]) - partial).max(0.0))
++                                .map(|stack| (f32::from(stack.pop_time) - partial).max(0.0))
++                        }),
++                        offhand_pop: g.offhand.as_ref().map_or(0.0, |stack| {
++                            (f32::from(stack.pop_time) - partial).max(0.0)
+                         }),
+-                        offhand_pop: (f32::from(g.hotbar_pop[9]) - partial).max(0.0),
+                         attack: (indicator == 2).then_some(strength),
+                     };
+                     let draws = hud_layout::hotbar(wi, hi, &inputs);
+                     hud_layout::paint(batch, &g.gui.atlas, &draws);
+                     for d in &draws {
+-                        if let hud_layout::GuiDraw::Item { slot, x, y, .. } = *d {
++                        if let hud_layout::GuiDraw::Item { slot, x, y, scale, pivot, .. } = *d {
+                             let stack = if slot == 40 {
+                                 g.offhand.as_ref()
+                             } else {
+                                 g.inventory[slot as usize].as_ref()
+                             };
+                             if let Some(stack) = stack {
+-                                g.draw_item(batch, stack, x as f32, y as f32);
++                                let at = [x as f32, y as f32];
++                                g.draw_hotbar_item_model(batch, stack, at, scale, pivot);
++                                g.draw_item_decorations(batch, stack, at[0], at[1], None);
+                             }
+                         }
+                     }
+@@ -6460,6 +6464,7 @@ impl Game<'_> {
+             .enumerate()
+             {
+                 inventory[i] = Some(ItemStack {
++                    pop_time: 0,
+                     item: Arc::from(*name),
+                     count: 1,
+                     damage: 0,
+@@ -7963,6 +7968,7 @@ impl Game<'_> {
+         };
+         for (slot, id, count, damage) in &level.inventory {
+             let stack = ItemStack {
++                pop_time: 0,
+                 item: Arc::from(id.as_str()),
+                 count: *count,
+                 damage: *damage,
+@@ -10850,7 +10856,6 @@ impl<'a> Game<'a> {
+             armor: [None, None, None, None],
+             offhand: None,
+             equipment: Default::default(),
+-            hotbar_pop: [0; 10],
+             hand: Hand::Main,
+             shield_cooldown: 0,
+             cooldowns: Default::default(),
+diff --git a/crates/horizon-client/src/game/administration/commands/items.rs b/crates/horizon-client/src/game/administration/commands/items.rs
+index 2fe656c..4d3253e 100644
+--- a/crates/horizon-client/src/game/administration/commands/items.rs
++++ b/crates/horizon-client/src/game/administration/commands/items.rs
+@@ -488,6 +488,7 @@ impl Game<'_> {
+             return true;
+         };
+         let air = ItemStack {
++            pop_time: 0,
+             item: "minecraft:air".into(),
+             count: 0,
+             damage: 0,
+@@ -863,6 +864,7 @@ impl Game<'_> {
+             None => (0, None),
+         };
+         let stack = ItemStack {
++            pop_time: 0,
+             item: id.as_str().into(),
+             count,
+             damage,
+diff --git a/crates/horizon-client/src/game/administration/commands/mod.rs b/crates/horizon-client/src/game/administration/commands/mod.rs
+index e2c2c02..abe29e1 100644
+--- a/crates/horizon-client/src/game/administration/commands/mod.rs
++++ b/crates/horizon-client/src/game/administration/commands/mod.rs
+@@ -1214,6 +1214,7 @@ impl Game<'_> {
+     /// ItemStack.getDisplayName of one `item` with no components.
+     pub(super) fn item_display_name(&self, item: &str) -> Text {
+         self.stack_display_name(&ItemStack {
++            pop_time: 0,
+             item: item.into(),
+             count: 1,
+             damage: 0,
+@@ -1351,6 +1352,7 @@ impl Game<'_> {
+                     remaining -= size;
+                     g.give_acting_stack(
+                         ItemStack {
++                            pop_time: 0,
+                             item: id.as_str().into(),
+                             count: size as u32,
+                             damage,
+@@ -1368,6 +1370,7 @@ impl Game<'_> {
+         }
+         // The prototype stack: one item.
+         let name = self.stack_display_name(&ItemStack {
++            pop_time: 0,
+             item: id.as_str().into(),
+             count: 1,
+             damage,
+diff --git a/crates/horizon-client/src/game/administration/commands/terrain_cmds.rs b/crates/horizon-client/src/game/administration/commands/terrain_cmds.rs
+index a84a9ea..8081c3f 100644
+--- a/crates/horizon-client/src/game/administration/commands/terrain_cmds.rs
++++ b/crates/horizon-client/src/game/administration/commands/terrain_cmds.rs
+@@ -632,6 +632,7 @@ impl Game<'_> {
+                 None => (0, None),
+             };
+             return Ok(Some(ItemStack {
++                pop_time: 0,
+                 item: p.id.as_str().into(),
+                 count: 1,
+                 damage,
+@@ -986,6 +987,7 @@ impl Game<'_> {
+                         && self.slot_set_by_command(&slot, item.clone())
+                     {
+                         used.push(item.unwrap_or(ItemStack {
++                            pop_time: 0,
+                             item: "minecraft:air".into(),
+                             count: 0,
+                             damage: 0,
+diff --git a/crates/horizon-client/src/game/blocks/falling_blocks.rs b/crates/horizon-client/src/game/blocks/falling_blocks.rs
+index 48dfd08..fe1f78d 100644
+--- a/crates/horizon-client/src/game/blocks/falling_blocks.rs
++++ b/crates/horizon-client/src/game/blocks/falling_blocks.rs
+@@ -326,6 +326,7 @@ impl Game<'_> {
+             // new ItemEntity(level, x, y, z, stack): the motion is from the
+             // item's own random, not the level's.
+             let stack = ItemStack {
++                pop_time: 0,
+                 item,
+                 count: 1,
+                 damage: 0,
+diff --git a/crates/horizon-client/src/game/blocks/machines/mod.rs b/crates/horizon-client/src/game/blocks/machines/mod.rs
+index 6e376ca..f1da7fe 100644
+--- a/crates/horizon-client/src/game/blocks/machines/mod.rs
++++ b/crates/horizon-client/src/game/blocks/machines/mod.rs
+@@ -724,6 +724,7 @@ impl StampedItemColumns {
+ 
+ fn bone_meal_stack() -> &'static ItemStack {
+     static STACK: std::sync::LazyLock<ItemStack> = std::sync::LazyLock::new(|| ItemStack {
++        pop_time: 0,
+         item: "minecraft:bone_meal".into(),
+         count: 1,
+         damage: 0,
+@@ -2564,6 +2565,7 @@ mod mod_container_tests {
+     #[test]
+     fn a_slot_takes_up_to_its_containers_limit() {
+         let books = |count| ItemStack {
++            pop_time: 0,
+             item: "minecraft:book".into(),
+             count,
+             damage: 0,
+@@ -2682,6 +2684,7 @@ mod part_front_tests {
+ 
+     fn stack(item: &str, count: u32) -> ItemStack {
+         ItemStack {
++            pop_time: 0,
+             item: item.into(),
+             count,
+             damage: 0,
+diff --git a/crates/horizon-client/src/game/blocks/spill.rs b/crates/horizon-client/src/game/blocks/spill.rs
+index 7ba99db..45e1293 100644
+--- a/crates/horizon-client/src/game/blocks/spill.rs
++++ b/crates/horizon-client/src/game/blocks/spill.rs
+@@ -195,6 +195,7 @@ impl Pending {
+         let sherds = tag.get("sherds");
+         let side = |name: &str| match sherds.and_then(|s| s.get(name)) {
+             Some(Tag::String(id)) => Some(ItemStack {
++                pop_time: 0,
+                 item: std::sync::Arc::from(id.to_string_lossy().as_str()),
+                 count: 1,
+                 damage: 0,
+diff --git a/crates/horizon-client/src/game/entities/boats/mod.rs b/crates/horizon-client/src/game/entities/boats/mod.rs
+index 7feceb9..089fc7f 100644
+--- a/crates/horizon-client/src/game/entities/boats/mod.rs
++++ b/crates/horizon-client/src/game/entities/boats/mod.rs
+@@ -2048,6 +2048,7 @@ impl Game<'_> {
+                 let item = b.entity_type();
+                 self.spawn_item_own(
+                     ItemStack {
++                        pop_time: 0,
+                         item: Arc::from(item.as_str()),
+                         count: 1,
+                         damage: 0,
+diff --git a/crates/horizon-client/src/game/entities/entity.rs b/crates/horizon-client/src/game/entities/entity.rs
+index 5de3770..7d62cee 100644
+--- a/crates/horizon-client/src/game/entities/entity.rs
++++ b/crates/horizon-client/src/game/entities/entity.rs
+@@ -650,12 +650,14 @@ mod render_bounds_tests {
+         stand.show_arms = true;
+         stand.pose[2] = [180.0, 0.0, 45.0];
+         stand.equipment[0] = Some(horizon_client::items::ItemStack {
++            pop_time: 0,
+             item: "minecraft:iron_sword".into(),
+             count: 1,
+             damage: 0,
+             extra: None,
+         });
+         stand.equipment[5] = Some(horizon_client::items::ItemStack {
++            pop_time: 0,
+             item: "minecraft:banner".into(),
+             count: 1,
+             damage: 0,
+diff --git a/crates/horizon-client/src/game/entities/explosion.rs b/crates/horizon-client/src/game/entities/explosion.rs
+index 086a30c..8bef2cf 100644
+--- a/crates/horizon-client/src/game/entities/explosion.rs
++++ b/crates/horizon-client/src/game/entities/explosion.rs
+@@ -2800,6 +2800,7 @@ mod tests {
+     #[test]
+     fn drops_merge_up_to_sixteen() {
+         let stack = |item: &str| ItemStack {
++            pop_time: 0,
+             item: item.into(),
+             count: 1,
+             damage: 0,
+@@ -2836,6 +2837,7 @@ mod tests {
+     #[test]
+     fn unstackable_drops_stay_separate() {
+         let sword = ItemStack {
++            pop_time: 0,
+             item: "minecraft:diamond_sword".into(),
+             count: 1,
+             damage: 0,
+@@ -2852,6 +2854,7 @@ mod tests {
+     #[test]
+     fn drops_with_different_damage_stay_separate() {
+         let pick = |damage| ItemStack {
++            pop_time: 0,
+             item: "minecraft:iron_pickaxe".into(),
+             count: 1,
+             damage,
+diff --git a/crates/horizon-client/src/game/entities/paintings.rs b/crates/horizon-client/src/game/entities/paintings.rs
+index 7ce6c78..378da79 100644
+--- a/crates/horizon-client/src/game/entities/paintings.rs
++++ b/crates/horizon-client/src/game/entities/paintings.rs
+@@ -418,6 +418,7 @@ impl Game<'_> {
+             return;
+         }
+         let stack = ItemStack {
++            pop_time: 0,
+             item: Arc::from("minecraft:painting"),
+             count: 1,
+             damage: 0,
+diff --git a/crates/horizon-client/src/game/host/draw.rs b/crates/horizon-client/src/game/host/draw.rs
+index dfc387a..4e7970c 100644
+--- a/crates/horizon-client/src/game/host/draw.rs
++++ b/crates/horizon-client/src/game/host/draw.rs
+@@ -148,6 +148,18 @@ impl DrawContext for GameDrawContext<'_, '_> {
+         self.game
+             .native_gui_draw_item_with(&mut *self.surface, &stack, at, text)
+     }
++    fn gui_draw_item_pop(&mut self, stack: &ItemStack, at: [f32; 2], remaining: f32) {
++        let Ok(stack) = crate::game::api_values::stack_value(stack) else {
++            return;
++        };
++        let (scale, pivot) =
++            horizon_client_render::hud_layout::item_pop_pose(at, remaining.clamp(0.0, 5.0));
++        self.game
++            .draw_hotbar_item_model(&mut *self.surface, &stack, at, scale, pivot);
++        self.game
++            .draw_item_decorations(&mut *self.surface, &stack, at[0], at[1], None);
++    }
++
+     fn widget_button(
+         &mut self,
+         rect: [f32; 4],
+diff --git a/crates/horizon-client/src/game/interface/creative_screen.rs b/crates/horizon-client/src/game/interface/creative_screen.rs
+index 5c5e7f0..318580b 100644
+--- a/crates/horizon-client/src/game/interface/creative_screen.rs
++++ b/crates/horizon-client/src/game/interface/creative_screen.rs
+@@ -163,6 +163,7 @@ impl Game<'_> {
+         for t in tabs.iter().filter(|t| self.creative_screen.on_page(t)) {
+             let (tx, ty) = Creative::tab_position(t);
+             let stack = ItemStack {
++                pop_time: 0,
+                 item: Arc::from(t.icon.as_str()),
+                 count: 1,
+                 damage: 0,
+diff --git a/crates/horizon-client/src/game/interface/item_draw.rs b/crates/horizon-client/src/game/interface/item_draw.rs
+index 5a616a5..6d7772d 100644
+--- a/crates/horizon-client/src/game/interface/item_draw.rs
++++ b/crates/horizon-client/src/game/interface/item_draw.rs
+@@ -596,6 +596,26 @@ impl Game<'_> {
+             self.glint_frame.alpha,
+         );
+     }
++    /// Draw the hotbar item's model under its pickup pose. The caller
++    /// draws durability and stack-count decorations in the original pose.
++    pub(super) fn draw_hotbar_item_model(
++        &self,
++        batch: &mut HudBatch,
++        stack: &ItemStack,
++        at: [f32; 2],
++        scale: [f32; 2],
++        pivot: [f32; 2],
++    ) {
++        let start = batch.vertices.len();
++        self.draw_item_model(batch, stack, at[0], at[1]);
++        if scale != [1.0, 1.0] {
++            for vertex in &mut batch.vertices[start..] {
++                for (i, coordinate) in vertex.pos.iter_mut().enumerate() {
++                    *coordinate = pivot[i] + (*coordinate - pivot[i]) * scale[i];
++                }
++            }
++        }
++    }
+     /// The glint clock, options and sprite for this frame: read once per
+     /// frame, not per item (`GameRenderer.extractOptions`).
+     pub(super) fn capture_glint_frame(&self) -> item_render::GlintFrame {
+diff --git a/crates/horizon-client/src/game/items/fishing.rs b/crates/horizon-client/src/game/items/fishing.rs
+index 13458b2..3f51a31 100644
+--- a/crates/horizon-client/src/game/items/fishing.rs
++++ b/crates/horizon-client/src/game/items/fishing.rs
+@@ -324,6 +324,7 @@ impl Game<'_> {
+     /// Exercise the actual rod-use path with a table without a named sequence.
+     pub(super) fn fishing_fallback_reference(&mut self) -> Vec<serde_json::Value> {
+         let rod = ItemStack {
++            pop_time: 0,
+             item: Arc::from("minecraft:fishing_rod"),
+             count: 1,
+             damage: 0,
+@@ -387,6 +388,7 @@ impl Game<'_> {
+         let z = f64::from(block[2]) + 0.5;
+         self.player.as_mut().unwrap().position = Vec3::new(x, 300.0, z - 2.0);
+         let old_offhand = self.offhand.replace(ItemStack {
++            pop_time: 0,
+             item: Arc::from("minecraft:fishing_rod"),
+             count: 1,
+             damage: 0,
+@@ -671,6 +673,7 @@ impl Game<'_> {
+                 .into_iter()
+                 .map(|stack| {
+                     let mut item = ItemStack {
++                        pop_time: 0,
+                         item: Arc::from(stack.item.as_str()),
+                         count: stack.count.max(1) as u32,
+                         damage: stack.damage.max(0) as u32,
+diff --git a/crates/horizon-client/src/game/items/hand.rs b/crates/horizon-client/src/game/items/hand.rs
+index db8b118..7449983 100644
+--- a/crates/horizon-client/src/game/items/hand.rs
++++ b/crates/horizon-client/src/game/items/hand.rs
+@@ -1234,6 +1234,7 @@ mod tests {
+ 
+     fn stack(item: &str, count: u32, damage: u32) -> Option<ItemStack> {
+         Some(ItemStack {
++            pop_time: 0,
+             item: item.into(),
+             count,
+             damage,
+diff --git a/crates/horizon-client/src/game/items/held_items.rs b/crates/horizon-client/src/game/items/held_items.rs
+index 15e9c55..e2c826b 100644
+--- a/crates/horizon-client/src/game/items/held_items.rs
++++ b/crates/horizon-client/src/game/items/held_items.rs
+@@ -106,6 +106,20 @@ impl Game<'_> {
+         out
+     }
+ 
++    /// Inventory.tick and EntityEquipment.tick: carried and worn stacks
++    /// age once per player tick. The pointer's carried stack is not equipped.
++    pub(super) fn tick_inventory_pop(&mut self) {
++        for stack in self
++            .inventory
++            .iter_mut()
++            .chain(&mut self.armor)
++            .chain(std::iter::once(&mut self.offhand))
++            .flatten()
++        {
++            stack.pop_time = stack.pop_time.saturating_sub(1);
++        }
++    }
++
+     /// Inventory.add: returns the stack that did not fit.
+     pub(super) fn add_stack_to_inventory(&mut self, mut stack: ItemStack) -> Option<ItemStack> {
+         let tutorial_item = matches!(
+@@ -148,6 +162,7 @@ mod tests {
+ 
+     fn stack(item: &str) -> ItemStack {
+         ItemStack {
++            pop_time: 0,
+             item: item.into(),
+             count: 1,
+             damage: 0,
+diff --git a/crates/horizon-client/src/game/mobs/creatures/mod.rs b/crates/horizon-client/src/game/mobs/creatures/mod.rs
+index d9144a9..1065b22 100644
+--- a/crates/horizon-client/src/game/mobs/creatures/mod.rs
++++ b/crates/horizon-client/src/game/mobs/creatures/mod.rs
+@@ -2981,6 +2981,7 @@ impl Game<'_> {
+                     // land apart.
+                     self.spawn_item_own(
+                         ItemStack {
++                            pop_time: 0,
+                             item,
+                             count,
+                             damage: 0,
+@@ -7222,6 +7223,7 @@ impl Game<'_> {
+         }
+         if let Some(g) = give {
+             let mut stack = ItemStack {
++                pop_time: 0,
+                 item: g.into(),
+                 count: 1,
+                 damage: 0,
+@@ -8609,6 +8611,7 @@ fn to_loot(stack: &ItemStack) -> horizon_world::loot::LootStack {
+ /// A generated loot stack as a Horizon item stack.
+ pub(super) fn from_loot(stack: &horizon_world::loot::LootStack) -> ItemStack {
+     let mut item = ItemStack {
++        pop_time: 0,
+         item: Arc::from(stack.item.as_str()),
+         count: stack.count.max(1) as u32,
+         damage: stack.damage.max(0) as u32,
+diff --git a/crates/horizon-client/src/game/modding/api_values.rs b/crates/horizon-client/src/game/modding/api_values.rs
+index 59425d9..41a3d58 100644
+--- a/crates/horizon-client/src/game/modding/api_values.rs
++++ b/crates/horizon-client/src/game/modding/api_values.rs
+@@ -811,6 +811,7 @@ fn encode_stack(
+     let patch = patch.map(Tag::Compound);
+     let (_, extra) = horizon_items::item_data::decode_components(patch.as_ref());
+     let stack = EngineStack {
++        pop_time: 0,
+         item,
+         count: value.count(),
+         damage: value.damage(),
+diff --git a/crates/horizon-client/src/game/modding/native_components.rs b/crates/horizon-client/src/game/modding/native_components.rs
+index 812346e..58f2a6e 100644
+--- a/crates/horizon-client/src/game/modding/native_components.rs
++++ b/crates/horizon-client/src/game/modding/native_components.rs
+@@ -67,6 +67,7 @@ impl Game<'_> {
+             return false;
+         };
+         let material = ItemStack {
++            pop_time: 0,
+             item: item.id.clone(),
+             count: 1,
+             damage: 0,
+@@ -195,6 +196,7 @@ impl Game<'_> {
+             let patch = Tag::compound([("minecraft:bundle_contents", contents)]);
+             let (damage, extra) = horizon_items::item_data::decode_components(Some(&patch));
+             let effective = ItemStack {
++                pop_time: 0,
+                 item: stack.item.clone(),
+                 count: 1,
+                 damage,
+diff --git a/crates/horizon-client/src/game/modding/native_display_refs.rs b/crates/horizon-client/src/game/modding/native_display_refs.rs
+index 2f40404..c94a439 100644
+--- a/crates/horizon-client/src/game/modding/native_display_refs.rs
++++ b/crates/horizon-client/src/game/modding/native_display_refs.rs
+@@ -750,6 +750,7 @@ mod tests {
+             assert_eq!(block.block_state(game), Some(stairs));
+ 
+             let sword = ItemStack {
++                pop_time: 0,
+                 item: "minecraft:diamond_sword".into(),
+                 count: 1,
+                 damage: 3,
+diff --git a/crates/horizon-client/src/game/modding/native_entity_invulnerable.rs b/crates/horizon-client/src/game/modding/native_entity_invulnerable.rs
+index 5c62958..8156b5b 100644
+--- a/crates/horizon-client/src/game/modding/native_entity_invulnerable.rs
++++ b/crates/horizon-client/src/game/modding/native_entity_invulnerable.rs
+@@ -978,6 +978,7 @@ mod tests {
+             game.player = Some(PlayerMotion::new(game.motion, Vec3::ZERO).unwrap());
+             game.update_chunk_tickets();
+             let stack = || ItemStack {
++                pop_time: 0,
+                 item: "minecraft:stone".into(),
+                 count: 1,
+                 damage: 0,
+diff --git a/crates/horizon-client/src/game/modding/native_entity_physics.rs b/crates/horizon-client/src/game/modding/native_entity_physics.rs
+index 2a68fbb..14c62e5 100644
+--- a/crates/horizon-client/src/game/modding/native_entity_physics.rs
++++ b/crates/horizon-client/src/game/modding/native_entity_physics.rs
+@@ -366,6 +366,7 @@ mod tests {
+             // An item entity recomputes it from the blocks it is in.
+             game.spawn_item(
+                 ItemStack {
++                    pop_time: 0,
+                     item: "minecraft:stone".into(),
+                     count: 1,
+                     damage: 0,
+diff --git a/crates/horizon-client/src/game/modding/native_entity_refs.rs b/crates/horizon-client/src/game/modding/native_entity_refs.rs
+index 55e52ee..9b34f49 100644
+--- a/crates/horizon-client/src/game/modding/native_entity_refs.rs
++++ b/crates/horizon-client/src/game/modding/native_entity_refs.rs
+@@ -4041,6 +4041,7 @@ pub(super) mod tests {
+                 .unwrap()
+         };
+         game.inventory[game.selected] = Some(horizon_client::items::ItemStack {
++            pop_time: 0,
+             item: "minecraft:light".into(),
+             count: 1,
+             damage: 0,
+@@ -4350,6 +4351,7 @@ pub(super) mod tests {
+                 panic!("chest block entity missing")
+             };
+             items[0] = Some(horizon_client::items::ItemStack {
++                pop_time: 0,
+                 item: "minecraft:diamond".into(),
+                 count: 3,
+                 damage: 0,
+diff --git a/crates/horizon-client/src/game/modding/native_entity_state.rs b/crates/horizon-client/src/game/modding/native_entity_state.rs
+index 123a7e7..b0af20e 100644
+--- a/crates/horizon-client/src/game/modding/native_entity_state.rs
++++ b/crates/horizon-client/src/game/modding/native_entity_state.rs
+@@ -670,6 +670,7 @@ mod tests {
+ 
+             game.spawn_item(
+                 ItemStack {
++                    pop_time: 0,
+                     item: "minecraft:stone".into(),
+                     count: 1,
+                     damage: 0,
+@@ -722,6 +723,7 @@ mod tests {
+ 
+             game.spawn_item(
+                 ItemStack {
++                    pop_time: 0,
+                     item: "minecraft:stone".into(),
+                     count: 1,
+                     damage: 0,
+@@ -821,6 +823,7 @@ mod tests {
+             // The other kinds the level carries through portals.
+             game.spawn_item(
+                 ItemStack {
++                    pop_time: 0,
+                     item: "minecraft:stone".into(),
+                     count: 1,
+                     damage: 0,
+@@ -1159,6 +1162,7 @@ mod tests {
+         with_game(|game| {
+             game.spawn_item(
+                 ItemStack {
++                    pop_time: 0,
+                     item: "minecraft:stone".into(),
+                     count: 1,
+                     damage: 0,
+diff --git a/crates/horizon-client/src/game/modding/native_inventories.rs b/crates/horizon-client/src/game/modding/native_inventories.rs
+index ffdfe54..8deaeba 100644
+--- a/crates/horizon-client/src/game/modding/native_inventories.rs
++++ b/crates/horizon-client/src/game/modding/native_inventories.rs
+@@ -94,6 +94,7 @@ fn level_slots(level: &Level, kind: NativeInventoryKind) -> Vec<Option<ItemStack
+             for (slot, item, count, damage) in &level.inventory {
+                 if let Some(i) = (0..41).find(|&i| file_slot(i) == Some(*slot)) {
+                     s[i] = Some(ItemStack {
++                        pop_time: 0,
+                         item: item.as_str().into(),
+                         count: (*count).max(1),
+                         damage: *damage,
+@@ -354,6 +355,7 @@ mod tests {
+ 
+     fn stack(item: &str, count: u32) -> ItemStack {
+         ItemStack {
++            pop_time: 0,
+             item: item.into(),
+             count,
+             damage: 0,
+diff --git a/crates/horizon-client/src/game/modding/native_item_entity_refs.rs b/crates/horizon-client/src/game/modding/native_item_entity_refs.rs
+index 75efef2..927e689 100644
+--- a/crates/horizon-client/src/game/modding/native_item_entity_refs.rs
++++ b/crates/horizon-client/src/game/modding/native_item_entity_refs.rs
+@@ -141,6 +141,7 @@ mod tests {
+         with_game(|game| {
+             game.options.dedicated = Some(Vec::new());
+             let mut stack = ItemStack {
++                pop_time: 0,
+                 item: "minecraft:diamond_pickaxe".into(),
+                 count: 1,
+                 damage: 17,
+diff --git a/crates/horizon-client/src/game/modding/native_living_refs.rs b/crates/horizon-client/src/game/modding/native_living_refs.rs
+index 8754cdc..f0e9c22 100644
+--- a/crates/horizon-client/src/game/modding/native_living_refs.rs
++++ b/crates/horizon-client/src/game/modding/native_living_refs.rs
+@@ -756,6 +756,20 @@ impl Game<'_> {
+         }
+     }
+ 
++    pub(in crate::game) fn camera_equipment_pop(&self, slot: EquipmentSlot) -> f32 {
++        let Some(player) = self.local_player() else {
++            return 0.0;
++        };
++        if self.camera_entity() != Some(player.entity()) {
++            return 0.0;
++        }
++        armor_index(slot)
++            .and_then(|index| self.armor[index].as_ref())
++            .map_or(0.0, |stack| {
++                (f32::from(stack.pop_time) - self.clock.fraction() as f32).max(0.0)
++            })
++    }
++
+     /// The stack in `slot` (`LivingEntity.getItemBySlot`). Players, guests,
+     /// mobs, armor stands and the dragon store all eight slots. An armor
+     /// stand's body and saddle are storage only: vanilla's `canUseSlot`
+diff --git a/crates/horizon-client/src/game/modding/native_panel.rs b/crates/horizon-client/src/game/modding/native_panel.rs
+index c81926c..84057ca 100644
+--- a/crates/horizon-client/src/game/modding/native_panel.rs
++++ b/crates/horizon-client/src/game/modding/native_panel.rs
+@@ -962,6 +962,7 @@ pub(super) fn browser_stack(
+         })
+     };
+     Some(ItemStack {
++        pop_time: 0,
+         item: item.into(),
+         count: s.count.clamp(1, 99),
+         damage,
+diff --git a/crates/horizon-client/src/game/modding/native_quick_move.rs b/crates/horizon-client/src/game/modding/native_quick_move.rs
+index 6f6ea0e..2fdb59d 100644
+--- a/crates/horizon-client/src/game/modding/native_quick_move.rs
++++ b/crates/horizon-client/src/game/modding/native_quick_move.rs
+@@ -224,6 +224,7 @@ mod tests {
+ 
+     fn stack(item: &str, count: u32) -> ItemStack {
+         ItemStack {
++            pop_time: 0,
+             item: item.into(),
+             count,
+             damage: 0,
+diff --git a/crates/horizon-client/src/game/modding/native_recipes.rs b/crates/horizon-client/src/game/modding/native_recipes.rs
+index b657799..be75c82 100644
+--- a/crates/horizon-client/src/game/modding/native_recipes.rs
++++ b/crates/horizon-client/src/game/modding/native_recipes.rs
+@@ -316,6 +316,7 @@ impl Game<'_> {
+                 horizon_client::item_data::decode_components(Some(&tag))
+             });
+         let _ = self.add_stack_to_inventory(ItemStack {
++            pop_time: 0,
+             item: item.into(),
+             // One stack at most, as the creative inventory hands out.
+             count: count.min(max),
+diff --git a/crates/horizon-client/src/game/modding/native_server.rs b/crates/horizon-client/src/game/modding/native_server.rs
+index 7e0bd06..ffc61ef 100644
+--- a/crates/horizon-client/src/game/modding/native_server.rs
++++ b/crates/horizon-client/src/game/modding/native_server.rs
+@@ -2635,6 +2635,7 @@ mod tests {
+ 
+     fn stack(item: &str, count: u32) -> Option<ItemStack> {
+         Some(ItemStack {
++            pop_time: 0,
+             item: item.into(),
+             count,
+             damage: 0,
+diff --git a/crates/horizon-client/src/game/modding/native_surface.rs b/crates/horizon-client/src/game/modding/native_surface.rs
+index e46d305..5410997 100644
+--- a/crates/horizon-client/src/game/modding/native_surface.rs
++++ b/crates/horizon-client/src/game/modding/native_surface.rs
+@@ -80,6 +80,7 @@ mod tests {
+             fire_ticks: 0,
+             id: 8,
+             stack: horizon_client::items::ItemStack {
++                pop_time: 0,
+                 item: "minecraft:stone".into(),
+                 count: 1,
+                 damage: 0,
+diff --git a/crates/horizon-client/src/game/native_hooks/piston_push_reaction_tests.rs b/crates/horizon-client/src/game/native_hooks/piston_push_reaction_tests.rs
+index d506b96..053e79f 100644
+--- a/crates/horizon-client/src/game/native_hooks/piston_push_reaction_tests.rs
++++ b/crates/horizon-client/src/game/native_hooks/piston_push_reaction_tests.rs
+@@ -513,6 +513,7 @@ fn piston_push_reaction_real_block_entity_payload_lifecycle() {
+             });
+             let mut slots = vec![None; 27];
+             slots[4] = Some(ItemStack {
++                pop_time: 0,
+                 item: "minecraft:diamond".into(),
+                 count: 7,
+                 damage: 0,
+diff --git a/crates/horizon-client/src/game/native_hooks/shared.rs b/crates/horizon-client/src/game/native_hooks/shared.rs
+index c9ca744..7c86a06 100644
+--- a/crates/horizon-client/src/game/native_hooks/shared.rs
++++ b/crates/horizon-client/src/game/native_hooks/shared.rs
+@@ -2734,6 +2734,7 @@ impl Game<'_> {
+         if self.player.is_none() {
+             return;
+         }
++        self.tick_inventory_pop();
+         for i in 0..self.inventory.len() {
+             self.native_slot_tick(i as i32, i == self.selected);
+         }
+diff --git a/crates/horizon-client/src/game/network/remote/level_sound_tests.rs b/crates/horizon-client/src/game/network/remote/level_sound_tests.rs
+index cfa265c..7db561a 100644
+--- a/crates/horizon-client/src/game/network/remote/level_sound_tests.rs
++++ b/crates/horizon-client/src/game/network/remote/level_sound_tests.rs
+@@ -139,6 +139,7 @@ fn local_level_requests_can_mute_sound_without_undoing_prediction() {
+             );
+             game.player_menu_sound(horizon_client::bundle::INSERT_FAIL);
+             let stack = ItemStack {
++                pop_time: 0,
+                 item: "minecraft:apple".into(),
+                 count: 1,
+                 damage: 0,
+diff --git a/crates/horizon-client/src/game/network/remote/mod.rs b/crates/horizon-client/src/game/network/remote/mod.rs
+index e789372..177ff41 100644
+--- a/crates/horizon-client/src/game/network/remote/mod.rs
++++ b/crates/horizon-client/src/game/network/remote/mod.rs
+@@ -4681,20 +4681,20 @@ impl Game<'_> {
+             }
+             C::ContainerSetSlot(p) => {
+                 self.remote_menu_state(p.container, p.state);
+-                let stack = self.to_stack(&p.item);
++                let mut stack = self.to_stack(&p.item);
+                 self.tutorial_get_item(stack.as_ref());
+                 // ClientPacketListener.handleContainerSetSlot: a hotbar slot that
+                 // gains items squeezes for 5 ticks.
+                 if p.container == 0
+                     && (36..=45).contains(&p.slot)
+-                    && let Some(new) = &stack
++                    && let Some(new) = &mut stack
+                 {
+-                    let (pop, old) = match p.slot {
+-                        45 => (9, self.offhand.as_ref()),
+-                        s => (s as usize - 36, self.inventory[s as usize - 36].as_ref()),
++                    let old = match p.slot {
++                        45 => self.offhand.as_ref(),
++                        s => self.inventory[s as usize - 36].as_ref(),
+                     };
+                     if old.is_none_or(|old| old.count < new.count) {
+-                        self.hotbar_pop[pop] = 5;
++                        new.pop_time = 5;
+                     }
+                 }
+                 let before = self.creative_stacks();
+@@ -6181,9 +6181,7 @@ impl Game<'_> {
+     fn tick_remote_player(&mut self, running: bool, hold: bool) -> Result<()> {
+         // Inventory.tick's ItemStack.inventoryTick: the pop time runs down.
+         if !hold {
+-            for pop in &mut self.hotbar_pop {
+-                *pop = pop.saturating_sub(1);
+-            }
++            self.tick_inventory_pop();
+         }
+         // ClientLevel.tick: the border's size change, while the level runs.
+         if running {
+@@ -15050,6 +15048,7 @@ pub(crate) mod tests {
+         };
+         let mut menu = Menu::new(Kind::Inventory);
+         let cobblestone = ItemStack {
++            pop_time: 0,
+             item: "minecraft:cobblestone".into(),
+             count: 16,
+             damage: 0,
+diff --git a/crates/horizon-client/src/game/runtime/blockctl.rs b/crates/horizon-client/src/game/runtime/blockctl.rs
+index 92089f3..346b314 100644
+--- a/crates/horizon-client/src/game/runtime/blockctl.rs
++++ b/crates/horizon-client/src/game/runtime/blockctl.rs
+@@ -150,6 +150,7 @@ impl Game<'_> {
+                         .find(|s| s.is_none())
+                         .ok_or("container is full")?;
+                     *slot = Some(ItemStack {
++                        pop_time: 0,
+                         item: item.as_str().into(),
+                         count,
+                         damage: 0,
+diff --git a/crates/horizon-client/src/game/runtime/control.rs b/crates/horizon-client/src/game/runtime/control.rs
+index 635b81a..66faf10 100644
+--- a/crates/horizon-client/src/game/runtime/control.rs
++++ b/crates/horizon-client/src/game/runtime/control.rs
+@@ -1004,6 +1004,7 @@ impl Game<'_> {
+                     let n = (count - given).min(max);
+                     let rest = self
+                         .add_stack_to_inventory(ItemStack {
++                            pop_time: 0,
+                             item: item.as_str().into(),
+                             count: n,
+                             damage: 0,
+diff --git a/crates/horizon-client/src/game/world/end.rs b/crates/horizon-client/src/game/world/end.rs
+index ad6ec57..2984746 100644
+--- a/crates/horizon-client/src/game/world/end.rs
++++ b/crates/horizon-client/src/game/world/end.rs
+@@ -1453,6 +1453,7 @@ impl Game<'_> {
+                 let vx = self.world.random.next_double() * 0.2 - 0.1;
+                 let vz = self.world.random.next_double() * 0.2 - 0.1;
+                 let stack = ItemStack {
++                    pop_time: 0,
+                     item: "minecraft:ender_eye".into(),
+                     count: 1,
+                     damage: 0,
+diff --git a/crates/horizon-client/src/game/world/end/end_gateway_ticking_tests.rs b/crates/horizon-client/src/game/world/end/end_gateway_ticking_tests.rs
+index dee37c2..88f0fde 100644
+--- a/crates/horizon-client/src/game/world/end/end_gateway_ticking_tests.rs
++++ b/crates/horizon-client/src/game/world/end/end_gateway_ticking_tests.rs
+@@ -23,6 +23,7 @@ fn item(id: u32, at: Vec3) -> ItemEntity {
+         thrower: None,
+         target: None,
+         stack: ItemStack {
++            pop_time: 0,
+             item: Arc::from("minecraft:white_carpet"),
+             count: 1,
+             damage: 0,
+diff --git a/crates/horizon-client/src/inv_sort.rs b/crates/horizon-client/src/inv_sort.rs
+index d8b4452..6f4b935 100644
+--- a/crates/horizon-client/src/inv_sort.rs
++++ b/crates/horizon-client/src/inv_sort.rs
+@@ -122,6 +122,7 @@ mod tests {
+ 
+     fn stack(item: &str, count: u32) -> Option<ItemStack> {
+         Some(ItemStack {
++            pop_time: 0,
+             item: format!("minecraft:{item}").into(),
+             count,
+             damage: 0,
+diff --git a/crates/horizon-client/src/item_sync.rs b/crates/horizon-client/src/item_sync.rs
+index b60b201..e66403a 100644
+--- a/crates/horizon-client/src/item_sync.rs
++++ b/crates/horizon-client/src/item_sync.rs
+@@ -20,6 +20,7 @@ pub type ItemConsumable = Consumable<String, ConsumeEffect>;
+ /// components by the synced registries' (enchantments, trims).
+ pub fn from_network(s: &Stack, builtin: &Builtin, synced: &Dynamic) -> ItemStack {
+     let mut out = ItemStack {
++        pop_time: 0,
+         item: item_name(builtin, s.item),
+         count: s.count.max(0) as u32,
+         damage: 0,
+diff --git a/crates/horizon-client/src/item_tooltip.rs b/crates/horizon-client/src/item_tooltip.rs
+index c180a58..b79f781 100644
+--- a/crates/horizon-client/src/item_tooltip.rs
++++ b/crates/horizon-client/src/item_tooltip.rs
+@@ -1917,6 +1917,7 @@ mod tests {
+         let comp = horizon_items::item_data::command_components(cmd).unwrap();
+         let (damage, extra) = horizon_items::item_data::decode_components(Some(&comp));
+         let stack = ItemStack {
++            pop_time: 0,
+             item: "minecraft:stick".into(),
+             count: 1,
+             damage,
+@@ -1945,6 +1946,7 @@ mod tests {
+         .unwrap();
+         let (damage, extra) = horizon_items::item_data::decode_components(Some(&comp));
+         let mut stack = ItemStack {
++            pop_time: 0,
+             item: "minecraft:potion".into(),
+             count: 1,
+             damage,
+diff --git a/crates/horizon-client/src/lan/arrivals.rs b/crates/horizon-client/src/lan/arrivals.rs
+index fcf5faf..5c4d894 100644
+--- a/crates/horizon-client/src/lan/arrivals.rs
++++ b/crates/horizon-client/src/lan/arrivals.rs
+@@ -1686,6 +1686,7 @@ mod hub_tests {
+         g.abilities.update_for_mode(g.game_mode);
+         g.selected = 3;
+         g.inventory[0] = Some(ItemStack {
++            pop_time: 0,
+             item: std::sync::Arc::from("minecraft:stone"),
+             count: 5,
+             damage: 0,
+@@ -2782,6 +2783,7 @@ mod hub_tests {
+     fn an_imported_inventory_replaces_the_one_the_target_loaded_for_the_player() {
+         use crate::items::ItemStack;
+         let stack = |name: &str, count: u32| ItemStack {
++            pop_time: 0,
+             item: std::sync::Arc::from(name),
+             count,
+             damage: 0,
+@@ -2840,6 +2842,7 @@ mod hub_tests {
+         let (record, mut hub, _seen, _mine) = held_in_a_second_hub();
+         hub.guests.update(1, |g| {
+             g.inventory[5] = Some(ItemStack {
++                pop_time: 0,
+                 item: std::sync::Arc::from("minecraft:dirt"),
+                 count: 3,
+                 damage: 0,
+diff --git a/crates/horizon-client/src/lan/playerdata.rs b/crates/horizon-client/src/lan/playerdata.rs
+index 3fcfe89..5a0b19f 100644
+--- a/crates/horizon-client/src/lan/playerdata.rs
++++ b/crates/horizon-client/src/lan/playerdata.rs
+@@ -317,6 +317,7 @@ pub fn apply(guest: &mut Guest, level: &Level) {
+     }
+     for (slot, item, count, damage) in &level.inventory {
+         let mut stack = ItemStack {
++            pop_time: 0,
+             item: Arc::from(item.as_str()),
+             count: *count,
+             damage: *damage,
+@@ -819,6 +820,7 @@ mod tests {
+         g.uuid = uuid;
+         g.position = [10.5, 70.0, -3.5];
+         g.inventory[0] = Some(ItemStack {
++            pop_time: 0,
+             item: Arc::from(item),
+             count,
+             damage: 0,
+diff --git a/crates/horizon-client/src/menu.rs b/crates/horizon-client/src/menu.rs
+index eed86de..e75b09d 100644
+--- a/crates/horizon-client/src/menu.rs
++++ b/crates/horizon-client/src/menu.rs
+@@ -3003,6 +3003,7 @@ pub(crate) mod tests {
+ 
+     pub(crate) fn stack(item: &str, count: u32) -> Option<ItemStack> {
+         Some(ItemStack {
++            pop_time: 0,
+             item: format!("minecraft:{item}").into(),
+             count,
+             damage: 0,
+@@ -5073,6 +5074,7 @@ pub(crate) mod tests {
+             Recipe::Shapeless {
+                 ingredients: vec![Ingredient::of(vec!["minecraft:oak_log".into()])],
+                 result: Template {
++                    pop_time: 0,
+                     item: Some("minecraft:oak_planks".into()),
+                     count: 4,
+                     damage: 0,
+@@ -5128,6 +5130,7 @@ pub(crate) mod tests {
+             Recipe::Shapeless {
+                 ingredients: vec![Ingredient::of(vec!["minecraft:oak_log".into()])],
+                 result: Template {
++                    pop_time: 0,
+                     item: Some("minecraft:oak_planks".into()),
+                     count: 4,
+                     damage: 0,
+@@ -5184,6 +5187,7 @@ pub(crate) mod tests {
+             Recipe::Shapeless {
+                 ingredients: vec![Ingredient::of(vec!["minecraft:oak_log".into()])],
+                 result: Template {
++                    pop_time: 0,
+                     item: Some("minecraft:oak_planks".into()),
+                     count: 4,
+                     damage: 0,
+@@ -5244,6 +5248,7 @@ pub(crate) mod tests {
+                 max: 1,
+                 add_count: false,
+                 result: Template {
++                    pop_time: 0,
+                     item: Some("minecraft:red_shulker_box".into()),
+                     count: 1,
+                     damage: 0,
+diff --git a/crates/horizon-client/src/menu/tests/remainder_tests.rs b/crates/horizon-client/src/menu/tests/remainder_tests.rs
+index eacc8d5..d91440f 100644
+--- a/crates/horizon-client/src/menu/tests/remainder_tests.rs
++++ b/crates/horizon-client/src/menu/tests/remainder_tests.rs
+@@ -20,6 +20,7 @@ fn crafting_remainder_consumption_and_quick_move() {
+             Recipe::Shapeless {
+                 ingredients: vec![Ingredient::of(vec!["test:tool".into()])],
+                 result: Template {
++                    pop_time: 0,
+                     item: Some("test:result".into()),
+                     count: 1,
+                     damage: 0,
+diff --git a/crates/horizon-client/src/mobs/dolphin.rs b/crates/horizon-client/src/mobs/dolphin.rs
+index f8b3706..9c1f409 100644
+--- a/crates/horizon-client/src/mobs/dolphin.rs
++++ b/crates/horizon-client/src/mobs/dolphin.rs
+@@ -521,6 +521,7 @@ mod item_tests {
+         assert!(!drop_item(&mut m, &mut events), "nothing to throw");
+         assert!(events.is_empty());
+         let stack = ItemStack {
++            pop_time: 0,
+             item: "minecraft:cod".into(),
+             count: 3,
+             damage: 0,
+diff --git a/crates/horizon-client/src/mobs/render.rs b/crates/horizon-client/src/mobs/render.rs
+index 0e7238d..1cc5ddb 100644
+--- a/crates/horizon-client/src/mobs/render.rs
++++ b/crates/horizon-client/src/mobs/render.rs
+@@ -3606,6 +3606,7 @@ mod tests {
+         // EquipmentLayerRenderer.getColorForLayer: a dyeable layer takes
+         // the stack's dye colour, the colour it has when undyed otherwise.
+         let mut stack = crate::items::ItemStack {
++            pop_time: 0,
+             item: "minecraft:leather_helmet".into(),
+             count: 1,
+             damage: 0,
+diff --git a/crates/horizon-client/src/mobs/villager_trades_tests.rs b/crates/horizon-client/src/mobs/villager_trades_tests.rs
+index 66d3b6f..90f6136 100644
+--- a/crates/horizon-client/src/mobs/villager_trades_tests.rs
++++ b/crates/horizon-client/src/mobs/villager_trades_tests.rs
+@@ -18,6 +18,7 @@ fn displayed_trade_items_have_no_drop_chance_and_clear_restores_it() {
+             0.0,
+         );
+         let stack = |item: &str| ItemStack {
++            pop_time: 0,
+             item: Arc::from(item),
+             count: 1,
+             damage: 0,
+diff --git a/crates/horizon-client/src/pick_item.rs b/crates/horizon-client/src/pick_item.rs
+index cfb35f0..21e83ab 100644
+--- a/crates/horizon-client/src/pick_item.rs
++++ b/crates/horizon-client/src/pick_item.rs
+@@ -115,6 +115,7 @@ mod tests {
+ 
+     fn stack(item: &str, count: u32) -> Option<ItemStack> {
+         Some(ItemStack {
++            pop_time: 0,
+             item: format!("minecraft:{item}").into(),
+             count,
+             damage: 0,
+diff --git a/crates/horizon-client/src/save.rs b/crates/horizon-client/src/save.rs
+index f26d779..663511c 100644
+--- a/crates/horizon-client/src/save.rs
++++ b/crates/horizon-client/src/save.rs
+@@ -3914,6 +3914,7 @@ impl Level {
+         for (slot, id, count, damage) in &self.inventory {
+             let extra = self.inventory_components.get(slot).cloned();
+             let stack = crate::items::ItemStack {
++                pop_time: 0,
+                 item: Arc::from(id.as_str()),
+                 count: *count,
+                 damage: *damage,
+diff --git a/crates/horizon-client/src/structure_blocks.rs b/crates/horizon-client/src/structure_blocks.rs
+index 0d05650..7b5461d 100644
+--- a/crates/horizon-client/src/structure_blocks.rs
++++ b/crates/horizon-client/src/structure_blocks.rs
+@@ -22,6 +22,7 @@ const CUSTOM_DATA: &str = "minecraft:custom_data";
+ /// `minecraft:custom_data` (which vanilla loads as is).
+ fn loot_item(s: &horizon_world::loot::LootStack) -> ItemStack {
+     let mut item = ItemStack {
++        pop_time: 0,
+         item: Arc::from(s.item.as_str()),
+         count: s.count.max(0) as u32,
+         damage: s.damage.max(0) as u32,
+diff --git a/crates/horizon-items/src/item_data.rs b/crates/horizon-items/src/item_data.rs
+index 87e55aa..ac7f63d 100644
+--- a/crates/horizon-items/src/item_data.rs
++++ b/crates/horizon-items/src/item_data.rs
+@@ -514,6 +514,7 @@ pub fn food_properties(
+ impl ItemStack {
+     pub fn new(item: &str, count: u32) -> Self {
+         Self {
++            pop_time: 0,
+             item: Arc::from(item),
+             count,
+             damage: 0,
+@@ -1145,6 +1146,7 @@ fn template_from(tag: &Tag) -> Option<ItemStack> {
+             }
+             let (damage, extra) = decode_components_for_item(&id, tag.get("components"));
+             Some(ItemStack {
++                pop_time: 0,
+                 item: Arc::from(id.as_str()),
+                 count: count as u32,
+                 damage,
+diff --git a/crates/horizon-items/src/item_nbt.rs b/crates/horizon-items/src/item_nbt.rs
+index e197533..4baae67 100644
+--- a/crates/horizon-items/src/item_nbt.rs
++++ b/crates/horizon-items/src/item_nbt.rs
+@@ -101,6 +101,7 @@ pub fn item_from_nbt(tag: &Tag) -> Option<crate::items::ItemStack> {
+         .unwrap_or(1) as u32;
+     let (damage, extra) = crate::item_data::decode_components_for_item(&id, tag.get("components"));
+     Some(crate::items::ItemStack {
++        pop_time: 0,
+         item: Arc::from(id.as_str()),
+         count,
+         damage,
+@@ -171,6 +172,18 @@ impl TryFrom<Tag> for crate::item_data::StackData {
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn pickup_animation_is_copied_but_writes_no_saved_data() {
++        let mut stack = crate::items::ItemStack::new("minecraft:diamond_helmet", 1);
++        let original = item_to_nbt(&stack);
++        stack.pop_time = 4;
++        assert_eq!(stack.clone().pop_time, 4);
++        assert_eq!(item_to_nbt(&stack), original);
++        let restored = item_from_nbt(&original).unwrap();
++        assert_eq!(restored.pop_time, 0);
++        assert_eq!(restored, stack);
++    }
++
+     #[test]
+     fn nbt_count_defaults_to_one_outside_codec_range() {
+         for item in ["minecraft:stone", "minecraft:diamond_sword"] {
+diff --git a/crates/horizon-items/src/items.rs b/crates/horizon-items/src/items.rs
+index 532b07b..da6677d 100644
+--- a/crates/horizon-items/src/items.rs
++++ b/crates/horizon-items/src/items.rs
+@@ -438,13 +438,24 @@ impl BlocksAttacks {
+         })
+     }
+ }
+-#[derive(Clone, Debug, PartialEq)]
++#[derive(Clone, Debug)]
+ pub struct ItemStack {
+     pub item: Arc<str>,
+     pub count: u32,
+     pub damage: u32,
+     /// Components beyond count and damage (see `item_data`); None when default.
+     pub extra: Option<Box<crate::item_data::StackData>>,
++    /// Ticks left in the local pickup animation. Cloning a stack carries
++    /// the timer with it. It is neither a component nor serialized data.
++    pub pop_time: u8,
++}
++impl PartialEq for ItemStack {
++    fn eq(&self, other: &Self) -> bool {
++        self.item == other.item
++            && self.count == other.count
++            && self.damage == other.damage
++            && self.extra == other.extra
++    }
+ }
+ /// `order`'s items in the registry's order (`command-registries.json`'s
+ /// `items`, exported from the game); `order` itself when that is missing.
+@@ -2233,6 +2244,7 @@ impl<R: RandomSource> LootContext<'_, R> {
+                 out.push((
+                     e["weight"].as_i64().unwrap_or(1) as i32,
+                     ItemStack {
++                        pop_time: 0,
+                         item: Arc::from(e["name"].as_str().unwrap_or("minecraft:air")),
+                         count: 1,
+                         damage: 0,
+@@ -2271,6 +2283,7 @@ impl<R: RandomSource> LootContext<'_, R> {
+                 out.push((
+                     e["weight"].as_i64().unwrap_or(1) as i32,
+                     ItemStack {
++                        pop_time: 0,
+                         item: Arc::from(format!("{DYNAMIC}{}", e["name"].as_str().unwrap_or(""))),
+                         count: 1,
+                         damage: 0,
+@@ -2287,6 +2300,7 @@ impl<R: RandomSource> LootContext<'_, R> {
+                 out.push((
+                     e["weight"].as_i64().unwrap_or(1) as i32,
+                     ItemStack {
++                        pop_time: 0,
+                         item: Arc::from(NESTED),
+                         count: 1,
+                         damage: 0,
+@@ -2301,6 +2315,7 @@ impl<R: RandomSource> LootContext<'_, R> {
+                 out.push((
+                     e["weight"].as_i64().unwrap_or(1) as i32,
+                     ItemStack {
++                        pop_time: 0,
+                         item: Arc::from("minecraft:air"),
+                         count: 0,
+                         damage: 0,
+diff --git a/crates/horizon-items/src/loot_query.rs b/crates/horizon-items/src/loot_query.rs
+index 57eeded..0cf429d 100644
+--- a/crates/horizon-items/src/loot_query.rs
++++ b/crates/horizon-items/src/loot_query.rs
+@@ -68,6 +68,7 @@ impl ItemStack {
+     /// Convert loot facts using the same component write path as native loot functions.
+     pub fn from_loot(value: &horizon_world::loot::LootStack) -> Self {
+         let mut stack = Self {
++            pop_time: 0,
+             item: Arc::from(value.item.as_str()),
+             count: 1,
+             damage: 0,
+diff --git a/crates/horizon-items/src/loot_query_tests.rs b/crates/horizon-items/src/loot_query_tests.rs
+index 7bcc3dc..05d9856 100644
+--- a/crates/horizon-items/src/loot_query_tests.rs
++++ b/crates/horizon-items/src/loot_query_tests.rs
+@@ -121,6 +121,7 @@ fn queried_context_and_ability_reach_native_adapter() {
+     );
+     let stack = || {
+         super::loot_of(&ItemStack {
++            pop_time: 0,
+             item: Arc::from("minecraft:stick"),
+             count: 3,
+             damage: 0,
+@@ -154,6 +155,7 @@ fn queried_context_and_ability_reach_native_adapter() {
+             );
+             let query = Rc::new(query);
+             let held = tool.map(|item| ItemStack {
++                pop_time: 0,
+                 item: Arc::from(item),
+                 count: 1,
+                 damage: 0,
+@@ -173,6 +175,7 @@ fn queried_context_and_ability_reach_native_adapter() {
+         }
+     }
+     let empty_shears = ItemStack {
++        pop_time: 0,
+         item: Arc::from("minecraft:shears"),
+         count: 0,
+         damage: 0,
+@@ -284,6 +287,7 @@ fn queried_ability_tags_use_prepared_item_sets() {
+     let guard = json!({"type":"neoforge:can_item_perform_ability","ability":"sword_sweep"});
+     let props = horizon_world::chunk::BlockProperties::new();
+     let tool = ItemStack {
++        pop_time: 0,
+         item: Arc::from("minecraft:diamond_sword"),
+         count: 1,
+         damage: 0,
+diff --git a/crates/horizon-mod-vocab/src/host/client_view.rs b/crates/horizon-mod-vocab/src/host/client_view.rs
+index 5270ea1..3163b85 100644
+--- a/crates/horizon-mod-vocab/src/host/client_view.rs
++++ b/crates/horizon-mod-vocab/src/host/client_view.rs
+@@ -100,6 +100,11 @@ pub trait ClientViewClientHost {
+     #[access(ClientSetup)]
+     fn observed_player_equipment(&self, slot: EquipmentSlot) -> Option<ItemStack>;
+     /// Side: client.
++    /// Remaining armor-stack pickup animation in ticks, including the
++    /// current frame fraction. Zero for an empty slot or another camera.
++    #[access(ClientSetup)]
++    fn camera_equipment_pop(&self, slot: EquipmentSlot) -> f32;
++    /// Side: client.
+     /// Each column's height by `heightmap` in the world this window shows
+     /// (`LevelReader.getHeight(type, x, z)` on a client level): one above the highest block that
+     /// counts on that map, from the blocks the server has sent, none for a column whose chunk this
+diff --git a/crates/horizon-mod-vocab/src/host/draw.rs b/crates/horizon-mod-vocab/src/host/draw.rs
+index 2e70552..f484559 100644
+--- a/crates/horizon-mod-vocab/src/host/draw.rs
++++ b/crates/horizon-mod-vocab/src/host/draw.rs
+@@ -199,6 +199,11 @@ pub trait DrawContext {
+     fn gui_draw_item_with(&mut self, stack: &ItemStack, at: [f32; 2], text: Option<&str>) {
+         unimplemented!("DrawContext::gui_draw_item_with")
+     }
++    /// Draw a stack with `Hud.extractSlot`'s pickup squeeze. As in the
++    /// hotbar, the model animates and the decorations stay fixed.
++    fn gui_draw_item_pop(&mut self, stack: &ItemStack, at: [f32; 2], _remaining: f32) {
++        self.gui_draw_item_with(stack, at, None);
++    }
+     /// A button as the game's screens draw one (`AbstractButton`): `label` centred on the
+     /// `widget/button` sprite (`button_highlighted` when `highlighted`, `button_disabled` and
+     /// grey when not `active`), scrolling when it doesn't fit, and recorded for the narrator and
+
+From 29c3ffa6e3d1291e09cd9fb820f2f4f14d18f127 Mon Sep 17 00:00:00 2001
+From: Jannik <120487272+Jannik440@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 19:49:27 +0100
+Subject: [PATCH 5/5] Expose native widget tooltips and the narrator system
+ toast
+
+---
+ crates/horizon-client/src/game/host/draw.rs   | 29 +++++++++++++++++++
+ .../src/game/interface/narrator.rs            | 15 ++++++++++
+ crates/horizon-mod-vocab/src/host/draw.rs     | 18 ++++++++++++
+ crates/horizon-mod-vocab/src/host/screens.rs  |  9 ++++++
+ 4 files changed, 71 insertions(+)
+
+diff --git a/crates/horizon-client/src/game/host/draw.rs b/crates/horizon-client/src/game/host/draw.rs
+index 4e7970c..3bbcf9d 100644
+--- a/crates/horizon-client/src/game/host/draw.rs
++++ b/crates/horizon-client/src/game/host/draw.rs
+@@ -107,6 +107,35 @@ impl DrawContext for GameDrawContext<'_, '_> {
+         self.game.native_gui_tooltip(&mut *self.surface, &lines, at);
+         Ok(())
+     }
++    fn gui_widget_tooltip(
++        &mut self,
++        lines: &[Text],
++        rect: [f32; 4],
++        mouse: [f32; 2],
++        focused: bool,
++    ) -> Result<(), mod_api::text::TextFormError> {
++        let hovered = mouse[0] >= rect[0]
++            && mouse[0] < rect[0] + rect[2]
++            && mouse[1] >= rect[1]
++            && mouse[1] < rect[1] + rect[3];
++        let keyboard_focus = focused && self.game.narration.input_type().is_keyboard();
++        if !hovered && !keyboard_focus {
++            return Ok(());
++        }
++        let lines = lines.try_into_engine(&())?;
++        if hovered {
++            horizon_client::ui::tooltip_menu(
++                &mut *self.surface,
++                &self.game.gui.atlas,
++                &lines,
++                (mouse[0], mouse[1]),
++                rect,
++            );
++        } else {
++            horizon_client::ui::tooltip_focused(&mut *self.surface, &self.game.gui.atlas, &lines, rect);
++        }
++        Ok(())
++    }
+     fn text_width(&self, text: &str) -> f32 {
+         self.game.native_text_width(&*self.surface, text)
+     }
+diff --git a/crates/horizon-client/src/game/interface/narrator.rs b/crates/horizon-client/src/game/interface/narrator.rs
+index 712c841..e647d3e 100644
+--- a/crates/horizon-client/src/game/interface/narrator.rs
++++ b/crates/horizon-client/src/game/interface/narrator.rs
+@@ -210,6 +210,21 @@ impl Game<'_> {
+         });
+         self.narrator_toast = toast;
+     }
++    pub(in crate::game) fn update_narrator_toast(
++        &mut self,
++        title: Text,
++        message: Option<Text>,
++    ) -> bool {
++        if !self.native_window() {
++            return false;
++        }
++        if let Some(toast) = &mut self.narrator_toast {
++            toast.reset(title, message);
++        } else {
++            self.narrator_toast = self.add_system_toast(SystemToast::new(title, message));
++        }
++        self.narrator_toast.is_some()
++    }
+     /// The narrator hotkey on a key press or repeat, before the screen or
+     /// the game takes the key (it doesn't consume it): the next status,
+     /// announced with its toast, saved, then the screen hears of it.
+diff --git a/crates/horizon-mod-vocab/src/host/draw.rs b/crates/horizon-mod-vocab/src/host/draw.rs
+index f484559..bbc4fcb 100644
+--- a/crates/horizon-mod-vocab/src/host/draw.rs
++++ b/crates/horizon-mod-vocab/src/host/draw.rs
+@@ -109,6 +109,24 @@ pub trait DrawContext {
+     fn gui_tooltip(&mut self, lines: &[Text], at: [f32; 2]) -> Result<(), TextFormError> {
+         unimplemented!("DrawContext::gui_tooltip")
+     }
++    /// Draw a tooltip positioned against its widget. Pointer hover uses
++    /// the menu positioner. Keyboard focus uses the below-or-above positioner.
++    fn gui_widget_tooltip(
++        &mut self,
++        lines: &[Text],
++        rect: [f32; 4],
++        mouse: [f32; 2],
++        _focused: bool,
++    ) -> Result<(), TextFormError> {
++        if mouse[0] >= rect[0]
++            && mouse[0] < rect[0] + rect[2]
++            && mouse[1] >= rect[1]
++            && mouse[1] < rect[1] + rect[3]
++        {
++            self.gui_tooltip(lines, mouse)?;
++        }
++        Ok(())
++    }
+     /// The width of `text` in GUI pixels, as `native_text` draws it on `draw` (`Font.width`).
+     fn text_width(&self, text: &str) -> f32 {
+         unimplemented!("DrawContext::text_width")
+diff --git a/crates/horizon-mod-vocab/src/host/screens.rs b/crates/horizon-mod-vocab/src/host/screens.rs
+index 819c413..489cdd6 100644
+--- a/crates/horizon-mod-vocab/src/host/screens.rs
++++ b/crates/horizon-mod-vocab/src/host/screens.rs
+@@ -72,6 +72,15 @@ pub trait ScreensClientHost {
+     #[access(WorldOnly)]
+     fn mod_screen_open(&mut self, mod_id: &str) -> bool;
+     /// Side: client.
++    /// Update the client's `SystemToastId.NARRATOR_TOGGLE` notification.
++    /// The title and message follow the vanilla system-toast style and timer.
++    #[access(ClientSetup)]
++    fn update_narrator_toast(
++        &mut self,
++        title: Text,
++        message: Option<Text>,
++    ) -> Result<bool, TextFormError>;
++    /// Side: client.
+     /// Closes mod `mod_id`'s own screen, if it is open.
+     #[access(WorldOnly)]
+     fn mod_screen_close(&mut self, mod_id: &str);
