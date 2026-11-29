@@ -265,7 +265,8 @@ impl Settings {
         config: &Config,
     ) {
         let size = draw.size();
-        draw.draw_menu_background([0.0, 0.0, size[0], size[1]], true);
+        let in_world = host.local_player().is_some();
+        draw.draw_menu_background([0.0, 0.0, size[0], size[1]], in_world);
         let [w, h] = size;
         let left = tab_rect(size, 0)[0];
         let right = w - left;

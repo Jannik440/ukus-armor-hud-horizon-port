@@ -16,9 +16,9 @@ use mod_api::{
     ConfigLoadingEvent, ConfigPath, ConfigReloadingEvent, DrawContext, EquipmentSlot, Flow,
     GuiLayerPostEvent, Hooks, HostSide, ItemKey, ItemResource, ItemStack, KeyRegistration,
     RegisterClientCommandsEvent, RegisterConfigsEvent, Registrar, RegistrationContext,
-    ScreenCharTypedPreEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent,
-    ScreenMouseButtonReleasedPreEvent, ScreenMouseDraggedPreEvent, ScreenRenderPostEvent,
-    SoundPlay, SoundSource,
+    ScreenCharTypedPreEvent, ScreenClosingEvent, ScreenKeyPressedPreEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenMouseButtonReleasedPreEvent,
+    ScreenMouseDraggedPreEvent, ScreenRenderPostEvent, SoundPlay, SoundSource,
 };
 
 const CAN_SHIFT: bool = false;
@@ -192,8 +192,17 @@ impl Hooks for ArmorHud {
     }
 
     fn menu_background(&self, host: &dyn ClientHost, event: &mut mod_api::MenuBackgroundEvent<'_>) {
-        if host.mod_screen() == Some(ID) && host.gui_options().menu_blur > 0 {
+        if host.mod_screen() == Some(ID)
+            && host.local_player().is_some()
+            && host.gui_options().menu_blur > 0
+        {
             *event.radius = Some(host.gui_options().menu_blur as f32);
+        }
+    }
+
+    fn screen_closing(&self, host: &dyn ClientHost, event: &mut ScreenClosingEvent<'_>) {
+        if event.screen.id == "mod" && host.mod_screen() == Some(ID) {
+            self.state.lock().unwrap().settings = settings::Settings::default();
         }
     }
 

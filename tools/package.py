@@ -41,6 +41,7 @@ def main():
         if len(args.sdk_commit) != 40 or any(c not in "0123456789abcdef" for c in args.sdk_commit):
             parser.error("--sdk-commit must be a full lowercase Git commit hash.")
         manifest = manifest.replace(meta["native"]["horizon"], args.sdk_commit)
+        manifest += '\n[properties]\n"horizon:config-screen" = true\n'
     manifest_cargo = (ROOT / "Cargo.toml").read_text().rstrip() + (
         '\n\n[dependencies]\n'
         'horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }\n'
@@ -101,6 +102,7 @@ def main():
     for name in ASSETS:
         path = f"assets/ukus_armor_hud/{name}"
         members[path] = (ROOT / path).read_bytes()
+    members["icon.png"] = members["assets/ukus_armor_hud/icon.png"]
     directory = ROOT / "target" / "horizon-mod"
     if args.sdk_commit:
         directory = directory / "client-hud"

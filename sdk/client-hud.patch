@@ -1,7 +1,7 @@
 From c4e0550ed12ed603a0cfc3c9fe7ebe4934f85c78 Mon Sep 17 00:00:00 2001
 From: Jannik <120487272+Jannik440@users.noreply.github.com>
 Date: Sun, 29 Nov 2026 14:09:12 +0100
-Subject: [PATCH 1/5] feature(modding): support scoped HUD layer translation
+Subject: [PATCH 1/6] feature(modding): support scoped HUD layer translation
  and rotated sprites
 
 ---
@@ -124,11 +124,14 @@ index 6719692..2e70552 100644
      /// Item `item`'s icon drawn with model `model` (`minecraft:paper` as
      /// `mymod:wheel_icon`, an `item_model` of a content mod's), as `native_item`
      /// draws one; false for an unknown item.
+-- 
+2.54.0 (Apple Git-157)
+
 
 From d087f7e17a508af62ca3ccbe475080e0cdb147fa Mon Sep 17 00:00:00 2001
 From: Jannik <120487272+Jannik440@users.noreply.github.com>
 Date: Sun, 29 Nov 2026 14:35:08 +0100
-Subject: [PATCH 2/5] bug(modding): expose the local client attack cooldown
+Subject: [PATCH 2/6] bug(modding): expose the local client attack cooldown
 
 ---
  .../src/game/modding/native_player_attack.rs        | 13 ++++++++++---
@@ -173,11 +176,14 @@ index c72c9aa..a5c618b 100644
          Some(match read {
              PlayerRead::Acting { .. } => return self.attack_strength_scale_at(partial),
              PlayerRead::Guest(guest) => {
+-- 
+2.54.0 (Apple Git-157)
+
 
 From 6f2031d3485072ce3221aacd40e2df88c4bb676f Mon Sep 17 00:00:00 2001
 From: Jannik <120487272+Jannik440@users.noreply.github.com>
 Date: Sun, 29 Nov 2026 19:00:29 +0100
-Subject: [PATCH 3/5] Expose the observed player's synced equipment to client
+Subject: [PATCH 3/6] Expose the observed player's synced equipment to client
  mods
 
 ---
@@ -237,11 +243,14 @@ index f8497d0..5270ea1 100644
      /// Each column's height by `heightmap` in the world this window shows
      /// (`LevelReader.getHeight(type, x, z)` on a client level): one above the highest block that
      /// counts on that map, from the blocks the server has sent, none for a column whose chunk this
+-- 
+2.54.0 (Apple Git-157)
+
 
 From 301de882e01fad0c8f395f1ae7f3827a6672acaf Mon Sep 17 00:00:00 2001
 From: Jannik <120487272+Jannik440@users.noreply.github.com>
 Date: Sun, 29 Nov 2026 19:40:18 +0100
-Subject: [PATCH 4/5] Carry pickup animation with item stacks and expose
+Subject: [PATCH 4/6] Carry pickup animation with item stacks and expose
  animated HUD drawing
 
 ---
@@ -1791,11 +1800,14 @@ index 2e70552..f484559 100644
      /// A button as the game's screens draw one (`AbstractButton`): `label` centred on the
      /// `widget/button` sprite (`button_highlighted` when `highlighted`, `button_disabled` and
      /// grey when not `active`), scrolling when it doesn't fit, and recorded for the narrator and
+-- 
+2.54.0 (Apple Git-157)
+
 
 From 29c3ffa6e3d1291e09cd9fb820f2f4f14d18f127 Mon Sep 17 00:00:00 2001
 From: Jannik <120487272+Jannik440@users.noreply.github.com>
 Date: Sun, 29 Nov 2026 19:49:27 +0100
-Subject: [PATCH 5/5] Expose native widget tooltips and the narrator system
+Subject: [PATCH 5/6] Expose native widget tooltips and the narrator system
  toast
 
 ---
@@ -1920,3 +1932,251 @@ index 819c413..489cdd6 100644
      /// Closes mod `mod_id`'s own screen, if it is open.
      #[access(WorldOnly)]
      fn mod_screen_close(&mut self, mod_id: &str);
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 86ad8bd7602265965332665b8a949843d6f35b63 Mon Sep 17 00:00:00 2001
+From: Jannik <120487272+Jannik440@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 00:20:53 +0100
+Subject: [PATCH 6/6] Open custom native mod settings from Options
+
+---
+ .../horizon-client-render/src/mods_screen.rs  |  7 ++-
+ .../horizon-client-render/src/options_ui.rs   | 25 +++++++++-
+ crates/horizon-client/src/game.rs             | 13 +++--
+ .../src/game/native_hooks/shared.rs           | 47 ++++++++++++++-----
+ crates/horizon-mod-package/src/mod_list.rs    | 15 ++++++
+ 5 files changed, 86 insertions(+), 21 deletions(-)
+
+diff --git a/crates/horizon-client-render/src/mods_screen.rs b/crates/horizon-client-render/src/mods_screen.rs
+index d3f5629..beee0e6 100644
+--- a/crates/horizon-client-render/src/mods_screen.rs
++++ b/crates/horizon-client-render/src/mods_screen.rs
+@@ -320,10 +320,9 @@ impl ModsScreen {
+                 description: installed.description.clone(),
+                 icon: has_icon.then_some(key),
+                 index: Some(index),
+-                config: installed
+-                    .native
+-                    .as_ref()
+-                    .is_some_and(|page| !page.settings.is_empty()),
++                config: installed.native.as_ref().is_some_and(|page| {
++                    !page.settings.is_empty() || mods.has_custom_config_screen(&installed.id)
++                }),
+                 status,
+                 note,
+             });
+diff --git a/crates/horizon-client-render/src/options_ui.rs b/crates/horizon-client-render/src/options_ui.rs
+index b4c8bb6..814ca2d 100644
+--- a/crates/horizon-client-render/src/options_ui.rs
++++ b/crates/horizon-client-render/src/options_ui.rs
+@@ -3275,7 +3275,14 @@ impl OptionsUi {
+                 Do::OpenFolder => events.push(Event::OpenModFolder),
+                 Do::Back => events.extend(self.back(s)),
+                 Do::Config(i) => {
+-                    self.push(Page::NativeMod(i));
++                    if !s
++                        .mods
++                        .installed
++                        .get(i)
++                        .is_some_and(|m| s.mods.has_custom_config_screen(&m.id))
++                    {
++                        self.push(Page::NativeMod(i));
++                    }
+                     events.push(Event::NativeSettings(i));
+                 }
+                 Do::Link(url) => events.push(Event::OpenLink(url)),
+@@ -5402,6 +5409,22 @@ mod tests {
+         assert_eq!(ui.page(), Page::NativeMod(0));
+         ui.back(&mut s);
+         assert_eq!(ui.page(), Page::Mods);
++        s.mods.installed[0]
++            .native
++            .as_mut()
++            .unwrap()
++            .settings
++            .clear();
++        s.mods
++            .info
++            .entry("native".into())
++            .or_default()
++            .custom_config_screen = true;
++        assert_eq!(
++            click(&mut ui, &mut s, 397.0, 192.0),
++            vec![Event::ButtonClick, Event::NativeSettings(0)]
++        );
++        assert_eq!(ui.page(), Page::Mods);
+         // Back leaves the page.
+         let events = click(&mut ui, &mut s, 320.0, 223.0);
+         assert_eq!(events.first(), Some(&Event::ButtonClick));
+diff --git a/crates/horizon-client/src/game.rs b/crates/horizon-client/src/game.rs
+index a864ba9..30ca31d 100644
+--- a/crates/horizon-client/src/game.rs
++++ b/crates/horizon-client/src/game.rs
+@@ -1706,6 +1706,8 @@ struct Game<'a> {
+     native_net: native_net::NativeNet,
+     /// The mod whose own screen is open (`Screen::Mod`).
+     native_mod_screen: Option<String>,
++    /// Config in Options > Mods opens the package's screen with Options as its back target.
++    native_mod_screen_from_options: bool,
+     /// Meshed sections waiting for an upload budget (Horizon settings).
+     pending_uploads: Vec<((i32, i32, i32), horizon_client::mesher::SectionMesh)>,
+     upload_pace: upload_pace::UploadPace,
+@@ -4794,10 +4796,10 @@ impl Game<'_> {
+         }
+         Ok(())
+     }
+-    /// The title remains the no-level sentinel while debug options covers it.
++    /// The title remains the no-level sentinel underneath debug or mod settings.
+     /// Only UI dispatch ignores it; world loading and simulation still see it.
+     fn title_input_active(&self) -> bool {
+-        self.title.is_some() && self.screen != Screen::DebugOptions
++        self.title.is_some() && !matches!(self.screen, Screen::DebugOptions | Screen::Mod)
+     }
+     fn hud(&mut self, size: [u32; 2]) -> HudBatch {
+         // Off a world (title, options, Win, a prompt before joining) the HUD shows nothing to
+@@ -4892,10 +4894,10 @@ impl Game<'_> {
+                 self.say_system_queued(&found);
+             }
+         }
+-        if self.screen == Screen::DebugOptions && self.title.is_some() {
+-            // DebugOptionsScreen replaces the title; no level HUD is behind it.
++        if self.title.is_some() && matches!(self.screen, Screen::DebugOptions | Screen::Mod) {
++            // The screen replaces the title's controls over its panorama.
+             let drawn = self.draw_screen_with_pre_hook(&mut batch);
+-            if drawn {
++            if drawn && self.screen == Screen::DebugOptions {
+                 self.draw_debug_options(&mut batch);
+             }
+             self.draw_screen_with_post_hook(&mut batch);
+@@ -11069,6 +11071,7 @@ impl<'a> Game<'a> {
+             mod_phase,
+             native_net: Default::default(),
+             native_mod_screen: None,
++            native_mod_screen_from_options: false,
+             sky_darken_memo: Default::default(),
+             water_plane_memo: Default::default(),
+             water_plane_scan: Default::default(),
+diff --git a/crates/horizon-client/src/game/native_hooks/shared.rs b/crates/horizon-client/src/game/native_hooks/shared.rs
+index 7c86a06..334ae30 100644
+--- a/crates/horizon-client/src/game/native_hooks/shared.rs
++++ b/crates/horizon-client/src/game/native_hooks/shared.rs
+@@ -141,6 +141,10 @@ impl Game<'_> {
+     /// and the mod `owner`'s own screen when one answered `ModScreen`.
+     fn apply_screen(&mut self, screen: Screen, owner: Option<&str>) {
+         self.screen = screen;
++        if screen != Screen::Mod {
++            self.native_mod_screen = None;
++            self.native_mod_screen_from_options = false;
++        }
+         if let Some(owner) = owner {
+             self.native_mod_screen = Some(owner.to_owned());
+         }
+@@ -2186,14 +2190,16 @@ impl Game<'_> {
+     /// A mod's own screen closes (Escape, or `mod_screen_close`).
+     pub(super) fn close_mod_screen(&mut self) {
+         if self.screen == Screen::Mod {
+-            self.set_screen(Screen::Playing);
+-            if self.screen == Screen::Mod {
+-                // `screen_opening` kept it open.
+-                return;
++            let back = if self.native_mod_screen_from_options {
++                Screen::Options
++            } else {
++                Screen::Playing
++            };
++            self.set_screen(back);
++            if self.screen == Screen::Playing {
++                self.capture(true);
+             }
+-            self.capture(true);
+         }
+-        self.native_mod_screen = None;
+     }
+     /// A data file of the game's resources, content mods' included
+     /// (`data/mymod/machines.json`), when there is one: what a mod's content
+@@ -3206,10 +3212,15 @@ impl Game<'_> {
+             .collect();
+         rows.extend(native.packages().iter().map(|package| {
+             let m = &package.manifest;
+-            self.settings
+-                .mods
+-                .info
+-                .insert(m.id.clone(), horizon_client::mod_list::ModInfo::of(m, None));
++            let icon = package
++                .has_icon
++                .then(|| horizon_mod_package::Package::read(&package.path))
++                .and_then(Result::ok)
++                .and_then(|package| package.icon);
++            self.settings.mods.info.insert(
++                m.id.clone(),
++                horizon_client::mod_list::ModInfo::of(m, icon.as_ref()),
++            );
+             Installed {
+                 id: m.id.clone(),
+                 title: [m.name.as_str(), " ", m.version.as_str()].concat(),
+@@ -3306,11 +3317,25 @@ impl Game<'_> {
+             self.native_setting_changed(&id, &key);
+         }
+     }
+-    /// Native mod `i`'s page opened: its settings' kept values read again.
++    /// Open a mod's custom Config screen or refresh its declarative settings.
+     pub(super) fn native_settings_refresh(&mut self, i: usize) {
+         let Some(id) = self.settings.mods.installed.get(i).map(|m| m.id.clone()) else {
+             return;
+         };
++        if self.settings.mods.has_custom_config_screen(&id)
++            && self.screen == Screen::Options
++            && self.renderer.is_some()
++            && self.lan_acting.is_none()
++            && mod_api::__private::mod_index(&id).is_some()
++        {
++            self.native_mod_screen = Some(id);
++            self.set_screen(Screen::Mod);
++            self.native_mod_screen_from_options = self.screen == Screen::Mod;
++            if !self.native_mod_screen_from_options {
++                self.native_mod_screen = None;
++            }
++            return;
++        }
+         let settings = self.native_page_settings(&id);
+         let row = self.settings.mods.installed.get_mut(i);
+         if let Some(page) = row.and_then(|m| m.native.as_mut()) {
+diff --git a/crates/horizon-mod-package/src/mod_list.rs b/crates/horizon-mod-package/src/mod_list.rs
+index 766a97e..706c39d 100644
+--- a/crates/horizon-mod-package/src/mod_list.rs
++++ b/crates/horizon-mod-package/src/mod_list.rs
+@@ -56,7 +56,20 @@ pub struct ModInfo {
+     pub icon: Option<std::sync::Arc<[u8]>>,
+     /// Registration and dependency-policy warnings: translation key and literal arguments.
+     pub warnings: Vec<(String, Vec<String>)>,
++    /// The package supplies its own settings screen from the Mods list.
++    pub custom_config_screen: bool,
+ }
++impl ModList {
++    /// Whether Config opens this enabled native mod's own screen.
++    pub fn has_custom_config_screen(&self, id: &str) -> bool {
++        !self.disabled.contains(id)
++            && self
++                .info
++                .get(id)
++                .is_some_and(|info| info.custom_config_screen)
++    }
++}
++
+ impl ModInfo {
+     pub fn of(manifest: &crate::Manifest, icon: Option<&crate::icon::Icon>) -> Self {
+         Self {
+@@ -70,6 +83,8 @@ impl ModInfo {
+             issues: manifest.issues.clone(),
+             icon: icon.map(|icon| icon.bytes().into()),
+             warnings: Vec::new(),
++            custom_config_screen: manifest.properties.get("horizon:config-screen")
++                == Some(&crate::manifest::Property::Boolean(true)),
+         }
+     }
+ }
+-- 
+2.54.0 (Apple Git-157)
+

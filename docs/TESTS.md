@@ -4,14 +4,14 @@
 
 | Komponente | Stand |
 |---|---|
-| Paketversion | 0.14.0-alpha.2 |
+| Paketversion | 0.14.0-alpha.3 |
 | Minecraft | Java Edition 26.3 |
 | Rust | 1.99.1, aarch64-apple-darwin |
 | Horizon Launcher | 0.2.78 |
 | Basis-Engine und SDK | `0b14f8acfd97fa2c750e42795249dcc981178ca4` |
-| Erweiterte Engine und SDK | `29c3ffa6e3d1291e09cd9fb820f2f4f14d18f127` |
-| Im Launcher installiert, erweitert | `native-29c3ffa-6486bb806377` |
-| Im Launcher installiert, Basis | `native-0b14f8a-74648297cf1d` |
+| Erweiterte Engine und SDK | `86ad8bd7602265965332665b8a949843d6f35b63` |
+| Im Launcher installiert, erweitert | `native-86ad8bd-4f8a6d62a91d` |
+| Im Launcher installiert, Basis | `native-0b14f8a-2815153fa74d` |
 | Mixins | `e59da9094f0c2fdda6c627fe9eff22dec6a906f0` |
 | Fabric-Referenz | 26.3, Loader 0.19.5, Fabric API 0.166.0+26.3, Ukulib 2.2.1+26.3, Mod Menu 21.0.0 |
 
@@ -19,6 +19,7 @@
 
 - `cargo fmt --check`, `cargo build --release --locked`, `cargo test --locked` und `cargo clippy --all-targets --locked -- -D warnings` waren erfolgreich. Neun Rust-Tests prüfen Standards, TOML, Filter, Geometrie, Haltbarkeitswerte, Versätze und Warnzustand.
 - Im SDK-Kandidaten für die Animation liefen 199 Tests in `horizon-items` erfolgreich durch, drei bestehende Tests waren als ignoriert markiert. Der neue NBT-Test prüft, dass Kopien den Aufnahmetimer übernehmen und gespeicherte Stacks ohne Timer geladen werden.
+- Der SDK-UI-Test `the_mods_page_opens_the_folder_and_a_native_mods_settings` prüft beide Config-Wege. Ein Mod mit Standardfeldern öffnet die Standardseite. Ein Paket mit eigener Seite und ohne Standardfelder löst die Öffnung aus und behält die Mods-Liste als Rücksprungziel.
 - Der kleine native Probe-Mod wurde im Launcher kompiliert, im Spiel geladen und zeichnete einen Hinweis über die GUI-Schnittstelle. Die tatsächlich paketierten nativen Rust-Quellen durchliefen Clippy mit `-D warnings` gegen das jeweils passende SDK. Horizons Prebuilt-Smoke-Test baute zwei Starter-Mods und den Client aus dem finalen erweiterten SDK.
 - Beide HMOD-Dateien wurden mit `cargo-horizon-mod horizon-mod check` validiert. Archivprüfung, Ressourcenprüfung und der Vergleich deterministischer Wiederholungsbuilds waren erfolgreich. Die Mod hat keine externen Laufzeitabhängigkeiten auf Fabric, Java oder Ukulib.
 
@@ -26,13 +27,14 @@
 
 - `Uku-Armor-Fabric-Ref`: Spielstart mit der geprüften Original-JAR, erzeugte TOML mit 22 Feldern, geladene Welt, Ausstattung mit festen Schadenswerten, Screenshots für Standard, Zahlen, vertikales HUD und Style-Tab. Der Testtreiber blieb außerhalb der Publikation.
 - `Uku-Armor-Rust-Test`: Installation über `native-build`, Spielstart, Clientdaten für Helm, Stiefel, Schwert und Schild. Horizon protokollierte die Wiedergabe von `ukus_armor_hud:armor_breaking`. Das HUD zeigt die Original-Warnpixel und Vanilla-Itemmodelle. Für den Vergleich kamen beide Bilder aus einem 1708 × 960 Pixel großen Fenster bei GUI-Skalierung 2. Hintergrundszene und Textschatten hängen von der Engine ab.
+- `tools/verify_title_settings.py` öffnete das benutzerdefinierte Menü der erweiterten Alpha.3 aus Horizons **Mods**-Liste in einem Client ohne Welt. **Done** speicherte eine geänderte Handanzeige. **Reset To Default** stellte den Standardwert wieder her. Beide Aktionen kehrten zum ausgewählten Eintrag zurück. Die Aufnahmen zeigen das Original-Icon, den MIT-Hinweis und die drei Tabs bei 2560 × 1440 Bildpixeln.
 - Der Spieltest des Basispakets öffnete die drei Tabs, löste Reset aus, änderte Anzeige und Layout und schrieb den X-Offset `-7` über das native Texteingabefeld. Das HUD zeigte 3 %, 89 %, 4 % und 4 % mit der Haupthand links. Der Schieberegler speicherte 51 %. Ein ungültiger Offset sperrte **Done**, zeigte einen Tooltip und ließ die TOML unverändert. Vertikales Layout, GUI-Skalierung 3, Wechsel in den Nether und Rückkehr in die Oberwelt wurden ebenfalls geprüft.
-- Derselbe Spieltest lief bei 1708 × 960 und 2048 × 1280 Bildpixeln durch. Beide Läufe nutzten GUI-Skalierung 2 und 3.
+- Derselbe Spieltest lief bei 1708 × 960 und 2048 × 1280 Bildpixeln durch. Die Alpha.3-Basis bestand den erneuten Lauf bei 2560 × 1440 Bildpixeln. Alle drei Läufe nutzten GUI-Skalierung 2 und 3.
 - `tools/verify_layouts.py` erzeugte 18 Aufnahmen im Basispaket. Die Aufnahmen bestätigen vier Stile, fünf Anker, vier Sichtbarkeitsregeln, leere Slot-Symbole, die umgekehrte Reihenfolge und das Ausblenden bei leerer Ausrüstung.
-- Die Screenshot-Paare des finalen erweiterten Pakets messen bei GUI-Skalierung 2 jeweils **+52 Bildpixel** für Bossleiste und Statuseffekt. Die Untertitel rückten bei zwei sichtbaren Slots **34 Bildpixel** und bei vier Slots **114 Bildpixel** nach oben. Das entspricht +26, −17 und −57 GUI-Pixeln. `tools/verify_overlays.py` reproduziert die Aufnahmen.
-- Das finale erweiterte Paket verschob die rechte Rüstungsleiste beim Wechsel vom Eisenschwert zur Netherit-Axt um 46 Bildpixel nach rechts und anschließend wieder zurück. Bei GUI-Skalierung 2 entspricht das den 23 GUI-Pixeln des Originals.
-- Die finale HMOD lief im Einzelspieler und auf einer separaten Loopback-LAN-Testinstanz auf `127.0.0.1`. Der Host lief ohne Armor HUD. Der Gast zeigte die serverseitig angelegte Diamanthaube mit Resthaltbarkeit 13 und den Schild mit Resthaltbarkeit 16. `tools/verify_observer.py` bestätigte außerdem die Handanzeigen des beobachteten Hosts bei leeren Händen des Gasts. Der Screenshot zeigt **16** am Schild und **10** am Schwert des Hosts. Eine weitere Schadensänderung am Helm des Hosts löste am beobachtenden Client den Warnton aus.
-- Nach dem Neustart der Alpha.1 hatte die TOML denselben SHA-256 und das Menü zeigte die gespeicherten Werte. Beide Alpha.2-Pakete öffneten beim erneuten Start ihre gespeicherte 26.3-Welt erfolgreich. Die TOML der erweiterten Instanz behielt dabei ihre SHA-256-Prüfsumme. Bei früheren Wiederholungen trat `End of stream` auch in einem modfreien Horizon-Kontrollprofil auf.
+- Die Screenshot-Paare der erweiterten Pakete messen bei GUI-Skalierung 2 jeweils **+52 Bildpixel** für Bossleiste und Statuseffekt. Die Untertitel rückten bei zwei sichtbaren Slots **34 Bildpixel** und bei vier Slots **114 Bildpixel** nach oben. Das entspricht +26, −17 und −57 GUI-Pixeln. `tools/verify_overlays.py` reproduziert die Aufnahmen.
+- In den Laufzeittests des erweiterten Pakets verschob die rechte Rüstungsleiste beim Wechsel vom Eisenschwert zur Netherit-Axt um 46 Bildpixel nach rechts und anschließend wieder zurück. Bei GUI-Skalierung 2 entspricht das den 23 GUI-Pixeln des Originals.
+- Die erweiterte Alpha.3-HMOD lief im Einzelspieler und auf einer separaten Loopback-LAN-Testinstanz auf `127.0.0.1`. Der Host lief ohne Armor HUD. Der Gast zeigte die serverseitig angelegte Diamanthaube mit Resthaltbarkeit 13 und den Schild mit Resthaltbarkeit 16. `tools/verify_observer.py` bestätigte außerdem die Handanzeigen des beobachteten Hosts bei leeren Händen des Gasts. Der Screenshot zeigt **16** am Schild und **10** am Schwert des Hosts. Eine weitere Schadensänderung am Helm des Hosts löste am beobachtenden Client den Warnton aus.
+- Der erweiterte Alpha.3-Client startete erneut, öffnete die frische Kreativwelt `UkuArmorTitleRestart` und behielt die SHA-256-Prüfsumme seiner TOML bei. Die gespeicherte Testwelt `UkuArmorTitleFinal` brach beim Laden per Direktstart und vom Titel aus mit `End of stream` ab. Eine Kopie derselben Welt brach im modfreien Build derselben SDK-Revision mit derselben Meldung ab, nachdem der Hinweis auf die fehlende Mod bestätigt worden war. Beide Alpha.2-Varianten hatten ihre jeweiligen gespeicherten Testwelten zuvor erfolgreich neu geöffnet.
 - J öffnete das Menü, K schaltete das HUD aus und wieder ein und F1 blendete es mit dem Vanilla-HUD aus. Der Bildausschnitt mit der Diamanthaube enthielt 108, 0, 108 und 0 passende Farbpixel. Die Tasten waren im Testprofil belegt und sind bei einer frischen Installation unbelegt.
 - Der Warnton spielte nach verändertem Ausrüstungsschaden auch bei ausgeschaltetem Warnsymbol. Bei unverändertem Schaden wiederholte er sich nicht. Mit ausgeschaltetem Warnton blieb der Ereigniszähler nach einer weiteren Schadensänderung gleich.
 - Für die Item-Pop-Animation übernahm das Fabric-Original beim Anlegen des Helms vier Ticks aus der Hotbar. Im Bild maß der animierte Helm bei GUI-Skalierung 2 **10 × 18 Pixel**, in Ruhe **16 × 14 Pixel**. Das finale erweiterte Horizon-Paket maß **10 × 17** und **16 × 14 Pixel**. Die Messung verwendet den farbigen Teil des Helms und verschiedene Zwischenframes. Im Basis-Negativtest betrugen beide Maße **16 × 14 Pixel**.
@@ -51,8 +53,8 @@ python3 tools/verify_runtime.py \
 
 | Variante | Dateipfad im Projekt | SHA-256 |
 |---|---|---|
-| Basis | `target/horizon-mod/ukus_armor_hud.hmod` | `72f7d332852c5eaf60f0a31066e212bf5891c10f0602367a62f2a242c1d37461` |
-| Erweitert | `target/horizon-mod/client-hud/ukus_armor_hud.hmod` | `59be9d358bff0324472ec0b7ddfda970de1717576e0bdc244fa4b1a781f1579f` |
+| Basis | `target/horizon-mod/ukus_armor_hud.hmod` | `8189cc5145bcb04ac1a0c5fd80a8e2babf9ce75f8ebc6bf76d428c910cb77a3d` |
+| Erweitert | `target/horizon-mod/client-hud/ukus_armor_hud.hmod` | `b101e018c5bd8362e87c84419a90572b37dd80ba8a90b36e7c68fb54915526ff` |
 
 Die Original-JAR behielt ihre SHA-256-Prüfsumme. Alle 38 Datei-Einträge des entpackten Referenzordners stimmen byteweise mit der JAR überein. Der Port lud ausschließlich die neu angelegten Testprofile. Die zuletzt geänderte Datei unter `BKSchlecht` datierte bei der Prüfung vor dem ersten Arbeitsauftrag.
 
@@ -60,6 +62,6 @@ Die Original-JAR behielt ihre SHA-256-Prüfsumme. Alle 38 Datei-Einträge des en
 
 - **Beobachtete Mitspieler im Basispaket.** Horizons `ClientHost::camera_entity` liefert den Kamera-Handle. Die Ausrüstungsabfrage in `native_living_read_target` akzeptiert clientseitig ausschließlich den lokalen Spieler. Die erweiterte Variante behebt das mit dem lesenden Zugriff auf die synchronisierten Ausrüstungspakete der beobachteten Entität.
 - **Aufnahmeanimation im Basispaket.** Die unveränderte Horizon-Engine stellt in diesem Build nur eigene Hotbar-Timer bereit. Der erweiterte SDK-Build überträgt den Aufnahmezustand beim Inventartransfer, bis er abläuft oder die Serverbestätigung den Stack ersetzt.
-- **Zugang aus dem Titelmenü.** Die Fabric-JAR registriert ihre Konfiguration optional bei Mod Menu. Horizon hat im geprüften Build kein gleichwertiges Verzeichnis für Konfigurationsseiten. Seine Mod-Screen-API verlangt eine geöffnete Welt. Der Port öffnet die Seite im Spiel per Befehl oder Tastenkürzel.
+- **Tastatur im Titelmenü.** Der Titeltest prüft Öffnen, Ändern, Speichern und Reset mit den sichtbaren Schaltflächen. Der Steuersocket verlangt für `key` eine geöffnete Welt. Escape im titelbasierten Einstellungsmenü ist daher als offen erfasst. Tastaturbedienung im Spiel wurde separat geprüft.
 - **Bedrockify.** Die optionale Originalintegration liest Safe Area und HUD-Deckkraft aus Bedrockify. Die vorhandene Mod ist eine Fabric-Erweiterung. Für den nativen 26.3-Client war kein Bedrockify-Anbieter und keine entsprechende gemeinsame Konfigurationsschnittstelle vorhanden. Das Layout arbeitet daher mit dem normalen Horizon-Bildschirmbereich.
 - **Performance.** Vier Läufe à 4 Sekunden wechselten in derselben Szene des Basispakets zwischen ausgeblendetem und sichtbarem HUD. Bei rund 30 FPS im Hintergrund lag das CPU-Frame-P50 bei 1,83–1,85 ms ohne HUD und 1,67–1,89 ms mit HUD. Das GPU-Frame-P50 lag bei 6,05–6,06 ms ohne HUD und 6,08–6,09 ms mit HUD. Die kurze Messung eignet sich als Prüfung auf grobe Einbrüche in dieser Szene.
