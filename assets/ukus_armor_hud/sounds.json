@@ -1,0 +1,9 @@
+{
+  "armor_breaking": {
+    "category": "player",
+    "subtitle": "armorhud.subtitle.armorBreaking",
+    "sounds": [
+      "ukus_armor_hud:armor_breaking"
+    ]
+  }
+}

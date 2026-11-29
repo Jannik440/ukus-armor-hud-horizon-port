@@ -1,0 +1,16 @@
+id = "ukus_armor_hud"
+name = "uku's Armor HUD"
+version = "0.14.0-alpha.1"
+description = "Native armor and durability HUD for Minecraft 26.3"
+authors = ["BerdinskiyBear (original)", "uku (original fork)", "Jannik Ophey (Horizon port)"]
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[incompatible]
+armor_hud = { version = "*" }
+
+[native]
+game = "26.3"
+horizon = "0b14f8acfd97fa2c750e42795249dcc981178ca4"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"

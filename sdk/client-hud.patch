@@ -1,0 +1,239 @@
+From c4e0550ed12ed603a0cfc3c9fe7ebe4934f85c78 Mon Sep 17 00:00:00 2001
+From: Jannik <120487272+Jannik440@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 14:09:12 +0100
+Subject: [PATCH 1/3] feature(modding): support scoped HUD layer translation
+ and rotated sprites
+
+---
+ crates/horizon-client-render/src/hud.rs       |  4 ++++
+ crates/horizon-client/src/game/host/draw.rs   | 24 +++++++++++++++++++
+ .../src/game/native_hooks/shared.rs           |  9 ++++++-
+ crates/horizon-mod-vocab/src/host/draw.rs     | 17 +++++++++++++
+ 4 files changed, 53 insertions(+), 1 deletion(-)
+
+diff --git a/crates/horizon-client-render/src/hud.rs b/crates/horizon-client-render/src/hud.rs
+index 77aa5b0..7fca907 100644
+--- a/crates/horizon-client-render/src/hud.rs
++++ b/crates/horizon-client-render/src/hud.rs
+@@ -1659,6 +1659,8 @@ pub struct GuiScale {
+ 
+ /// One frame of overlay geometry in GUI pixels.
+ pub struct HudBatch {
++    /// A pending native pre-hook offset, present only while a vanilla layer opens.
++    pub vanilla_layer_shift_y: Option<i32>,
+     pub pictures: Vec<Arc<pictures::Picture>>,
+     pub vertices: Vec<HudVertex>,
+     pub scale: f32,
+@@ -1744,6 +1746,7 @@ impl HudBatch {
+             glint_colour: 0,
+             game_time: 0.0,
+             blur_at: 0,
++            vanilla_layer_shift_y: None,
+             inline_profiles: Vec::new(),
+         }
+     }
+@@ -5321,6 +5324,7 @@ texture=wide",
+                 glint_colour: 0,
+                 game_time: 0.0,
+                 blur_at: 0,
++                vanilla_layer_shift_y: None,
+                 inline_profiles: Vec::new(),
+             };
+             for (image_width, image_height) in [(195, 136), (176, 166), (176, 222)] {
+diff --git a/crates/horizon-client/src/game/host/draw.rs b/crates/horizon-client/src/game/host/draw.rs
+index 54db949..dfc387a 100644
+--- a/crates/horizon-client/src/game/host/draw.rs
++++ b/crates/horizon-client/src/game/host/draw.rs
+@@ -27,6 +27,30 @@ impl DrawContext for GameDrawContext<'_, '_> {
+     fn size(&self) -> [f32; 2] {
+         self.game.native_size(&*self.surface)
+     }
++    fn shift_vanilla_layer_y(&mut self, pixels: i32) -> bool {
++        let Some(shift) = &mut self.surface.vanilla_layer_shift_y else {
++            return false;
++        };
++        *shift = pixels.clamp(-16_384, 16_384);
++        true
++    }
++    fn sprite_clockwise(
++        &mut self,
++        name: &str,
++        src: [f32; 4],
++        [x, y, w, h]: [f32; 4],
++        tint: Option<u32>,
++    ) -> bool {
++        let start = self.surface.vertices.len();
++        if !self.sprite(name, src, [x, y, h, w], tint) {
++            return false;
++        }
++        for vertex in &mut self.surface.vertices[start..] {
++            let [u, v] = vertex.pos;
++            vertex.pos = [x + w - (v - y), y + (u - x)];
++        }
++        true
++    }
+     fn item_model(&mut self, item: ItemKey, model: &str, at: [f32; 2], size: f32) -> bool {
+         let Some(item) = mod_api::__private::item_key_id(item) else {
+             return false;
+diff --git a/crates/horizon-client/src/game/native_hooks/shared.rs b/crates/horizon-client/src/game/native_hooks/shared.rs
+index 899127e..c9ca744 100644
+--- a/crates/horizon-client/src/game/native_hooks/shared.rs
++++ b/crates/horizon-client/src/game/native_hooks/shared.rs
+@@ -2131,8 +2131,15 @@ impl Game<'_> {
+     ) -> Option<R> {
+         self.draw_mod_gui_layers(Some(layer), batch);
+         let mut canceled = false;
++        batch.vanilla_layer_shift_y = Some(0);
+         self.native_gui_layer_pre(layer, batch, &mut canceled);
+-        let drawn = (!canceled).then(|| draw(self, batch));
++        let shift_y = batch.vanilla_layer_shift_y.take().unwrap_or_default();
++        let drawn = (!canceled).then(|| {
++            let start = batch.vertices.len();
++            let result = draw(self, batch);
++            batch.translate_since(start, 0.0, shift_y as f32);
++            result
++        });
+         self.native_gui_layer_post(layer, batch);
+         drawn
+     }
+diff --git a/crates/horizon-mod-vocab/src/host/draw.rs b/crates/horizon-mod-vocab/src/host/draw.rs
+index 6719692..2e70552 100644
+--- a/crates/horizon-mod-vocab/src/host/draw.rs
++++ b/crates/horizon-mod-vocab/src/host/draw.rs
+@@ -28,6 +28,23 @@ pub trait DrawContext {
+     fn size(&self) -> [f32; 2] {
+         unimplemented!("DrawContext::size")
+     }
++    /// Shift the vanilla HUD geometry emitted by the current layer in GUI pixels.
++    /// Returns false outside the pre-hook of a vanilla HUD layer.
++    /// The last request wins. Listeners' own drawing is unaffected.
++    fn shift_vanilla_layer_y(&mut self, _pixels: i32) -> bool {
++        false
++    }
++    /// Draw a cropped GUI sprite with one clockwise quarter turn. The destination
++    /// rectangle gives the rotated width and height, in GUI pixels.
++    fn sprite_clockwise(
++        &mut self,
++        _name: &str,
++        _src: [f32; 4],
++        _dst: [f32; 4],
++        _tint: Option<u32>,
++    ) -> bool {
++        false
++    }
+     /// Item `item`'s icon drawn with model `model` (`minecraft:paper` as
+     /// `mymod:wheel_icon`, an `item_model` of a content mod's), as `native_item`
+     /// draws one; false for an unknown item.
+
+From d087f7e17a508af62ca3ccbe475080e0cdb147fa Mon Sep 17 00:00:00 2001
+From: Jannik <120487272+Jannik440@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 14:35:08 +0100
+Subject: [PATCH 2/3] bug(modding): expose the local client attack cooldown
+
+---
+ .../src/game/modding/native_player_attack.rs        | 13 ++++++++++---
+ 1 file changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/crates/horizon-client/src/game/modding/native_player_attack.rs b/crates/horizon-client/src/game/modding/native_player_attack.rs
+index c72c9aa..a5c618b 100644
+--- a/crates/horizon-client/src/game/modding/native_player_attack.rs
++++ b/crates/horizon-client/src/game/modding/native_player_attack.rs
+@@ -1,4 +1,4 @@
+-//! A player's attack strength for native server mods, through a `PlayerRef`:
++//! A player's attack strength through a `PlayerRef`, including the local client:
+ //! `Player.getAttackStrengthScale(partial)`, the charge `Player.attack` reads
+ //! at its start (`attack_entity` fires before that, and before the swing
+ //! resets the ticker). Reads return None for a stale handle or a player who
+@@ -10,7 +10,8 @@ use mod_api::PlayerRef;
+ 
+ impl Game<'_> {
+     /// `Player.getAttackStrengthScale(partial)` for `player`.
+-    /// Returns `None` for a non-finite partial tick; finite partials are not restricted.
++    /// The local client answers from its own cooldown. Invalid handles and non-finite
++    /// partial ticks return `None`. Finite partials are not restricted.
+     pub(in crate::game) fn player_attack_strength_scale(
+         &self,
+         player: PlayerRef,
+@@ -19,11 +20,17 @@ impl Game<'_> {
+         if !partial.is_finite() {
+             return None;
+         }
+-        let read = self.player_handle_read(player)?;
++        let read = self.player_read_both(player)?;
+         // 1.8.9 had no attack cooldown.
+         if self.legacy_rules() {
+             return Some(1.0);
+         }
++        if !self.is_logical_server() {
++            // The rendered HUD uses the client hand ticker. The world ticker
++            // used by server attacks does not advance on a remote client.
++            let speed = self.main_hand_attack_speed();
++            return Some(self.hand_strength.scale(partial, speed));
++        }
+         Some(match read {
+             PlayerRead::Acting { .. } => return self.attack_strength_scale_at(partial),
+             PlayerRead::Guest(guest) => {
+
+From 6f2031d3485072ce3221aacd40e2df88c4bb676f Mon Sep 17 00:00:00 2001
+From: Jannik <120487272+Jannik440@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 19:00:29 +0100
+Subject: [PATCH 3/3] Expose the observed player's synced equipment to client
+ mods
+
+---
+ .../src/game/native_hooks/camera_read.rs      | 19 +++++++++++++++++++
+ .../horizon-mod-vocab/src/host/client_view.rs | 11 +++++++++++
+ 2 files changed, 30 insertions(+)
+
+diff --git a/crates/horizon-client/src/game/native_hooks/camera_read.rs b/crates/horizon-client/src/game/native_hooks/camera_read.rs
+index 563ef08..a4ece8d 100644
+--- a/crates/horizon-client/src/game/native_hooks/camera_read.rs
++++ b/crates/horizon-client/src/game/native_hooks/camera_read.rs
+@@ -49,6 +49,25 @@ impl Game<'_> {
+             .unwrap_or_else(|| self.own_entity_id() as u32);
+         Some(EntityRef::new(self.native_lifecycle.epoch()?, id))
+     }
++    fn observed_player(&self) -> Option<&horizon_client::mobs::Mob> {
++        let id = self.remote_camera_id()?;
++        (self.camera_entity()?.id() == id).then_some(())?;
++        self.mobs
++            .iter()
++            .find(|mob| mob.id == id && !mob.removed && mob.kind.id == "minecraft:player")
++    }
++
++    pub(in crate::game) fn observed_player_main_hand_left(&self) -> Option<bool> {
++        Some(self.observed_player()?.main_arm_left())
++    }
++
++    pub(in crate::game) fn observed_player_equipment(
++        &self,
++        slot: mod_api::EquipmentSlot,
++    ) -> Option<horizon_items::items::ItemStack> {
++        self.observed_player()?.extra.slot_stack(slot as usize).cloned()
++    }
++
+     /// `Minecraft.setCameraEntity`: the view follows the local player or a mob the server shows
+     /// this window. False, with the camera untouched, for anything else.
+     pub(in crate::game) fn set_camera_entity(&mut self, entity: EntityRef) -> bool {
+diff --git a/crates/horizon-mod-vocab/src/host/client_view.rs b/crates/horizon-mod-vocab/src/host/client_view.rs
+index f8497d0..5270ea1 100644
+--- a/crates/horizon-mod-vocab/src/host/client_view.rs
++++ b/crates/horizon-mod-vocab/src/host/client_view.rs
+@@ -89,6 +89,17 @@ pub trait ClientViewClientHost {
+     #[access(ClientSetup)]
+     fn camera_entity(&self) -> Option<EntityRef>;
+     /// Side: client.
++    /// The primary arm of another player followed by the camera. None when the
++    /// camera follows the local player, a non-player entity, or no one.
++    #[access(ClientSetup)]
++    fn observed_player_main_hand_left(&self) -> Option<bool>;
++    /// Side: client.
++    /// The equipment of another player followed by the camera, from the last
++    /// equipment packet for that entity. None for an empty slot or another
++    /// camera target. This reads equipment already sent to the client.
++    #[access(ClientSetup)]
++    fn observed_player_equipment(&self, slot: EquipmentSlot) -> Option<ItemStack>;
++    /// Side: client.
+     /// Each column's height by `heightmap` in the world this window shows
+     /// (`LevelReader.getHeight(type, x, z)` on a client level): one above the highest block that
+     /// counts on that map, from the blocks the server has sent, none for a column whose chunk this

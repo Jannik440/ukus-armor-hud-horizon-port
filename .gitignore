@@ -1,0 +1,8 @@
+/target/
+/.horizon/
+*.hmod
+*.jar
+*.log
+.DS_Store
+
+__pycache__/
