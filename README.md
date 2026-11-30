@@ -37,3 +37,15 @@ horizon-launcher play --instance Uku-Armor-Rust-Test
 ## Architektur und Lizenzen
 
 `src/config.rs` enthält das Konfigurationsschema. `src/hud.rs` berechnet sichtbare Slots, Geometrie, Haltbarkeit und Warnanzeigen. `src/sound.rs` hält den Slotzustand für den Warnton. `src/settings.rs` und `src/horizon.rs` verbinden diese Logik über die native Mod-API mit Spiel und Eingaben. Das Paket enthält Rust-Quellcode und Originalressourcen mit MIT-Hinweis. Vanilla-Texturen und Itemmodelle kommen aus der installierten Spielinstanz. [MIT-Lizenz](LICENSE) · [Ressourcen und Provenienz](docs/ORIGINAL.md)
+
+## Transparenz zum Einsatz künstlicher Intelligenz
+
+Die Entwicklung dieser Rust-Portierung erfolgt unter umfassendem Einsatz künstlicher Intelligenz. Hierfür wird das Modell GPT-6.2 Sol von OpenAI
+im Rahmen eines ChatGPT-Plus-Abonnements verwendet.
+Die initiale Planung, technische Analyse und Konzeption der Portierung erfolgten mit der Denkstufe „Sehr hoch“ (Extra High). Allein diese Phase beanspruchte etwa 30 % eines vollständigen 5-Stunden-Nutzungskontingents.
+
+Für die anschließende Implementierung, Fehlerbehebung, Testentwicklung und iterative Weiterentwicklung wird GPT-6.2 Sol überwiegend mit der
+Denkstufe „Hoch“ (High) eingesetzt. Bis zum aktuellen Entwicklungsstand wurden dabei bereits 2 vollständige 5-Stunden-Nutzungskontingente ausgeschöpft.
+
+Diese Angaben dienen der transparenten Einordnung des KI-Einsatzes und des bisherigen Entwicklungsaufwands. Die Nutzungskontingente entsprechen dabei keiner tatsächlichen Arbeits- oder Rechenzeit.
+Die Offenlegung des KI-Einsatzes ist Bestandteil eines transparenten Umgangs mit KI-gestützter Softwareentwicklung. Die Verantwortung für die Veröffentlichung, Qualitätssicherung und Wartung der Portierung verbleibt beim Betreiber dieses Projekts.
