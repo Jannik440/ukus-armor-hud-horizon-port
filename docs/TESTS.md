@@ -1,5 +1,19 @@
 # Testprotokoll
 
+## Vorbereitung der regulären Veröffentlichung
+
+Am 30. November 2026 scheiterte die Installation der veröffentlichten Alpha.3-Basisdatei in einer frischen Instanz auf `nightly-2026-11-18-0b14f8a`. Horizons Launcher meldete fehlende Mod-Werkzeuge. Das passende signierte SDK war über GitHub und über den geprüften Horizon-Spiegel jeweils per HTTP 404 unerreichbar. Die bisherigen Spieltests verwendeten die lokalen Developer-SDKs. [Horizon-SDK und Signaturprüfung](https://arismoko.github.io/horizon/how-to/native-mods/04-what-the-launcher-does.html)
+
+Der reguläre Veröffentlichungskandidat verwendet das Basispaket. Sobald für eine verwendbare offizielle Minecraft-26.3-Nightly ein signiertes SDK verfügbar ist, dessen vollständige Revision und Mixins-Revision in `horizon-mod.toml` hinterlegen. Die Release-Version in `horizon-mod.toml`, `Cargo.toml` und `Cargo.lock` angleichen. Der folgende Befehl baut das Paket mit Horizons API-Kompatibilitätsliste.
+
+```sh
+python3 tools/package.py --portable-base --validator /pfad/zu/cargo-horizon-mod
+```
+
+Das Skript ruft `cargo horizon-mod build` für die ausgelieferten Quellen auf, prüft `uses.json` und legt die validierte Datei unter `target/horizon-mod/portable-base/ukus_armor_hud.hmod` ab. Horizon kann die Liste mit der Oberfläche einer anderen Nightly vergleichen. Für jede genannte kompatible Nightly bleibt ein Installations- und Spieltest erforderlich.
+
+Vor der Freigabe dieselbe HMOD auf der Zielplattform in einer frischen regulären Horizon-Instanz mit unveränderten Signaturschlüsseln und ohne Developer-SDK installieren. Aus dem Launcher über **Mods → Native Mods → Build** bauen, eine frische Welt öffnen und Ausrüstung, HUD und `/ukuarmorhud` mit dem unten beschriebenen Spieltest prüfen. Die getestete Horizon-Version, Plattform und SHA-256 im Release festhalten und genau diese Datei hochladen. Downloads aus dem privaten Repository setzen Zugriff auf das Repository voraus.
+
 ## Umgebung
 
 | Komponente | Stand |

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Pack the exact-build native mod and run Horizon's package validator."""
+"""Pack and validate the native mod for Horizon."""
 
 import argparse
 import hashlib
 from pathlib import Path
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 import tomllib
 import zipfile
 
@@ -27,13 +28,41 @@ def replace_once(source, marker, replacement):
     return source.replace(marker, replacement, 1)
 
 
+def build_portable_base(validator, members, mod_id, destination):
+    # Stage only the shipped Rust sources and resources so Horizon's scanner
+    # sees the same project that the launcher will compile.
+    with TemporaryDirectory(prefix="uku-horizon-release-") as staging:
+        project = Path(staging)
+        for name, data in members.items():
+            source = project / name
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_bytes(data)
+        subprocess.run([validator, "horizon-mod", "build"], cwd=project, check=True)
+        built = project / "target" / "horizon-mod" / f"{mod_id}.hmod"
+        with zipfile.ZipFile(built) as archive:
+            names = set(archive.namelist())
+            if "uses.json" not in names:
+                raise ValueError("Horizon did not generate uses.json for the base mod")
+            for name, data in members.items():
+                if name not in names or archive.read(name) != data:
+                    raise ValueError(f"Horizon changed or omitted {name}")
+        shutil.copyfile(built, destination)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--validator", default=shutil.which("cargo-horizon-mod"))
-    parser.add_argument("--sdk-commit", help="Use the SDK extensions from sdk/")
+    variant = parser.add_mutually_exclusive_group()
+    variant.add_argument("--sdk-commit", help="Use the SDK extensions from sdk/")
+    variant.add_argument(
+        "--portable-base", action="store_true",
+        help="Build the base package with Horizon's API compatibility table (requires its signed SDK)",
+    )
     args = parser.parse_args()
-    if not args.validator:
+    validator = shutil.which(args.validator) if args.validator else None
+    if not validator:
         parser.error("Pass --validator PATH to Horizon's cargo-horizon-mod executable.")
+    validator = str(Path(validator).resolve())
 
     manifest = (ROOT / "horizon-mod.toml").read_text()
     meta = tomllib.loads(manifest)
@@ -106,17 +135,22 @@ def main():
     directory = ROOT / "target" / "horizon-mod"
     if args.sdk_commit:
         directory = directory / "client-hud"
+    elif args.portable_base:
+        directory = directory / "portable-base"
     directory.mkdir(parents=True, exist_ok=True)
     package = directory / f'{meta["id"]}.hmod'
     temporary = package.with_name(f'{meta["id"]}.candidate.hmod')
     try:
-        with zipfile.ZipFile(temporary, "w") as archive:
-            for name, data in sorted(members.items()):
-                info = zipfile.ZipInfo(name, SOURCE_DATE)
-                info.create_system = 3
-                info.external_attr = 0o100644 << 16
-                archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
-        subprocess.run([args.validator, "horizon-mod", "check", str(temporary), "--json"], cwd=ROOT, check=True)
+        if args.portable_base:
+            build_portable_base(validator, members, meta["id"], temporary)
+        else:
+            with zipfile.ZipFile(temporary, "w") as archive:
+                for name, data in sorted(members.items()):
+                    info = zipfile.ZipInfo(name, SOURCE_DATE)
+                    info.create_system = 3
+                    info.external_attr = 0o100644 << 16
+                    archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+        subprocess.run([validator, "horizon-mod", "check", str(temporary), "--json"], cwd=ROOT, check=True)
         temporary.replace(package)
     finally:
         temporary.unlink(missing_ok=True)
@@ -124,4 +158,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
+        raise SystemExit(str(error)) from None
