@@ -1,6 +1,24 @@
 # Testprotokoll
 
-## Vorbereitung der regulären Veröffentlichung
+## Release 0.14.0
+
+| Merkmal | Getesteter Stand |
+|---|---|
+| Minecraft | Java Edition 26.3 |
+| Plattform | macOS ARM64 |
+| Horizon-Nightly | `nightly-2026-11-22-f1bb66f` |
+| Signiertes SDK | `f1bb66f353cf67f2aa4665293fc75c8d91186fc7` |
+| Mixins-Revision | `e59da9094f0c2fdda6c627fe9eff22dec6a906f0` |
+| Launcher für den nativen Build | 0.2.108 |
+| Launcher für den Spielstart | 0.2.78 |
+| Installierter Spielbuild | `native-f1bb66f-4870483fd504` |
+| SHA-256 der HMOD | `fce89f90296d61ffc52b0b069631f644cb4168f0da917e3cb1449b7b06eb9361` |
+
+Die vom Horizon-Team bereitgestellten Launcher- und Spielarchive stimmten mit Horizon-signierten Prüfsummen überein. Der reguläre Launcher baute die endgültige `.hmod` in einem neuen Profil mit dem signierten SDK vom Spiegel. Der separat entpackte Launcher 0.2.108 erhielt beim Spielstart keine Antwort vom macOS-Schlüsselbund. Der bereits angemeldete offizielle Launcher 0.2.78 startete denselben Build. Im Spiel wurden vier Ausrüstungswerte, der Warnton, die Sichtbarkeit des HUD, GUI-Skalierung 2 und 3 das Öffnen und Speichern der Einstellungen sowie der Wechsel zwischen Oberwelt und Nether geprüft. Der Test verwendete Mausklicks an den Widgetpositionen, da der Steuersocket-Befehl `screen` beim geöffneten Mod-Menü im ersten Durchlauf auslief. [Installationsanleitung](../README.md#installieren) · [Horizon-Bundle](https://discord.com/channels/1559227979002028052/1559227979559731353/1574871091330023498)
+
+Der Release enthält die Basisvariante für das unveränderte Spiel. Die in der Paritätsmatrix beschriebenen SDK-Erweiterungen gehören zum Developer-Build der Vorabversion. [Paritätsmatrix](PARITAET.md)
+
+## Hintergrund zur Release-Vorbereitung
 
 Am 30. November 2026 scheiterte die Installation der veröffentlichten Alpha.3-Basisdatei in einer frischen Instanz auf `nightly-2026-11-18-0b14f8a`. Horizons Launcher meldete fehlende Mod-Werkzeuge. Das passende signierte SDK war über GitHub und über den geprüften Horizon-Spiegel jeweils per HTTP 404 unerreichbar. Die bisherigen Spieltests verwendeten die lokalen Developer-SDKs. [Horizon-SDK und Signaturprüfung](https://arismoko.github.io/horizon/how-to/native-mods/04-what-the-launcher-does.html)
 

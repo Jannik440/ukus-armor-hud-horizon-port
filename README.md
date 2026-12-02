@@ -22,17 +22,21 @@ cargo build --release --locked
 python3 tools/package.py --validator /pfad/zu/cargo-horizon-mod
 ```
 
-Das Skript erzeugt `target/horizon-mod/ukus_armor_hud.hmod` und prüft das Archiv mit dem Horizon-Validator. Das Basispaket benötigt Horizon `0b14f8acfd97fa2c750e42795249dcc981178ca4`. Die erweiterte Variante benötigt den [angepassten Horizon-Build](docs/SDK.md) für Vanilla-HUD-Versätze, den Hotbar-Cooldown, die Ausstattung eines beobachteten Mitspielers und effizient gedrehte Slot-Hintergründe.
+Das Skript prüft das Archiv mit dem Horizon-Validator. Für den Release die Option `--portable-base` ergänzen. Sie baut `target/horizon-mod/portable-base/ukus_armor_hud.hmod` mit Horizons API-Kompatibilitätsliste. Die erweiterte Vorabversion verwendet einen eigenen [Horizon-Developer-Build](docs/SDK.md).
 
 ## Installieren
 
-In einer eigenen Horizon-Instanz für 26.3 das passende Paket in `horizon-native-mods/` installieren und aktivieren. Falls es manuell kopiert wird, gehört `mod.ukus_armor_hud:true` in `horizon-mods.txt` dieser Instanz. Für den lokalen Developer-Build die passende SDK-Basis angeben.
+Version **0.14.0** ist für **Minecraft Java Edition 26.3** und die **Horizon-Nightly vom 22. November 2026 (`f1bb66f`)** gebaut. Der [temporäre Horizon-Download](https://discord.com/channels/1559227979002028052/1559227979559731353/1574871091330023498) enthält Launcher und Nightly. Sobald die regulären Downloads wieder verfügbar sind, kann die Nightly über den Launcher installiert werden.
+
+1. Eine Horizon-Instanz für diese Nightly anlegen und die Nightly vorbereiten.
+2. Im Launcher unter **Mods** die Release-Datei `ukus_armor_hud.hmod` als native Mod hinzufügen und aktivieren.
+3. Falls der Launcher das SDK noch herunterladen muss, den Launcher mit dem Horizon-SDK-Spiegel starten. Danach **Build** wählen und die Instanz öffnen.
 
 ```sh
-export HORIZON_LAUNCHER_DEVELOPER_SDK=/pfad/zum/passenden/prebuilt
-horizon-launcher native-build --instance Uku-Armor-Rust-Test --version DEVELOPER_VERSION --trust-native-code
-horizon-launcher play --instance Uku-Armor-Rust-Test
+HORIZON_SDK_BASE=https://horizon-mirror.nikitagrimm.de horizon-launcher
 ```
+
+In einer Welt öffnet `/ukuarmorhud` die Einstellungen. [Testprotokoll und Prüfsumme](docs/TESTS.md)
 
 ## Architektur und Lizenzen
 
